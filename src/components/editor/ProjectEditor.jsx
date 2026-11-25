@@ -28,6 +28,7 @@ import QueryRefinementModal from './QueryRefinementModal.jsx';
 import { HomeIcon, CheckIcon, DownloadIcon } from '../common/Icons.jsx';
 import Header from '../common/Header.jsx';
 import DefineStep from './DefineStep.jsx';
+import LoadingProgress from '../common/LoadingProgress.jsx';
 import { retryAsync } from '../../utils/utils.js';
 import { useGlobalDownload } from '../../contexts/GlobalDownloadContext.jsx';
 import { generateExportFile, downloadBlob, generateExportFilename } from '../../utils/exportUtils.js';
@@ -60,6 +61,62 @@ import {
     serializeManualCounts,
     setManualCount,
 } from '../../utils/manualCounts.js';
+import {
+    GUEST_DRAFT_KEY,
+    LOAD_TIMEOUT_MS,
+    createProjectSaver,
+    readGuestDraft,
+    readLoadResult,
+    shouldSave,
+    withTimeout,
+} from '../../utils/projectSave.js';
+
+// One saver per project, kept outside the editor so that retries continue, and the newest
+// data wins, when the user leaves a project and opens it again
+const projectSavers = new Map();
+
+function getProjectSaver(path, projectName) {
+    if (!projectSavers.has(path)) {
+        const toastId = `save-failed-${path}`;
+        const saver = createProjectSaver({
+            write: (data) => setDoc(doc(db, path), { ...data, lastSaved: serverTimestamp() }, { merge: true }),
+            onSaved: () => {
+                toast.dismiss(toastId);
+                toast.success('Your changes are saved.');
+            },
+            onFailed: (error) => {
+                console.error('Could not save project:', error);
+                toast.error((t) => (
+                    <span>
+                        We couldn&apos;t save your latest changes to &ldquo;{projectName}&rdquo;. Keep this tab open and check your connection.
+                        <span className="mt-2 flex gap-4">
+                            <button type="button" className="font-semibold text-teal-700 underline" onClick={() => { toast.dismiss(t.id); saver.retry(); }}>Try again</button>
+                            <button type="button" className="text-gray-600 underline" onClick={() => toast.dismiss(t.id)}>Dismiss</button>
+                        </span>
+                    </span>
+                ), { id: toastId, duration: Infinity });
+            },
+        });
+        projectSavers.set(path, saver);
+    }
+    return projectSavers.get(path);
+}
+
+// Turns saved project data into editor state. Throws if the data can't be read.
+function readProjectData(data) {
+    return {
+        researchQuestion: data.researchQuestion || '',
+        concepts: normalizeLoadedConcepts(data.concepts),
+        conceptAssist: normalizeConceptAssist(data.conceptAssist),
+        manualCounts: normalizeManualCounts(data.manualCounts),
+        negativeKeywords: data.negativeKeywords || [''],
+        keywordStyle: data.keywordStyle || 'balanced',
+        conceptsGenerated: data.conceptsGenerated || false,
+        keywordsGenerated: data.keywordsGenerated || false,
+        conceptsGenerationCount: Number(data.conceptsGenerationCount || 0),
+        keywordsGenerationCount: Number(data.keywordsGenerationCount || 0),
+    };
+}
 
 function ProjectEditor({ project, onBackToDashboard, onRequireLogin, onRequireSignup, onLogin, userId }) {
     const { userAccessLevel } = useAuth();
@@ -130,96 +187,128 @@ function ProjectEditor({ project, onBackToDashboard, onRequireLogin, onRequireSi
         comprehensive: { value: 'comprehensive', label: 'Comprehensive', description: 'Many terms for broad coverage', aiPrompt: 'For "keywords", provide a JSON array of 8-12 comprehensive synonym strings for broad coverage.' },
     };
 
+    // Loading. A status for another project (or an earlier try) never counts for this one.
+    const projectPath = isGuestProject ? 'guest' : `users/${userId}/projects/${project.id}`;
+    const [loadAttempt, setLoadAttempt] = useState(0);
+    const loadKey = `${projectPath}#${loadAttempt}`;
+    const [loadState, setLoadState] = useState({ key: null, status: 'loading' });
+    const loadStatus = loadState.key === loadKey ? loadState.status : 'loading';
+    const [revealedKey, setRevealedKey] = useState(null);
+    const showEditor = loadStatus === 'ready' && (isGuestProject || revealedKey === loadKey);
+    const savedSnapshot = useRef(null); // What is already saved, or null until the project has loaded
+    const canSaveGuestDraft = useRef(true);
+
     useEffect(() => {
+        let cancelled = false;
+        savedSnapshot.current = null;
+
+        const applyData = (data) => {
+            setResearchQuestion(data.researchQuestion);
+            setConcepts(data.concepts);
+            setConceptAssist(data.conceptAssist);
+            // Databases with a saved count are selected again, so the counts stay visible
+            setManualCounts(data.manualCounts);
+            setSelectedDBs((prev) => selectDatabasesWithCounts(prev, data.manualCounts, { maxDatabases: capabilities.maxDatabases, isGuest: isGuestProject }));
+            setNegativeKeywords(data.negativeKeywords);
+            setKeywordStyle(data.keywordStyle);
+            setConceptsGenerated(data.conceptsGenerated);
+            setKeywordsGenerated(data.keywordsGenerated);
+            setConceptsGenerationCount(data.conceptsGenerationCount);
+            setKeywordsGenerationCount(data.keywordsGenerationCount);
+        };
+        const finish = (status) => setLoadState({ key: loadKey, status });
+
         if (isGuestProject) {
+            let storage = null;
             try {
-                const savedDraft = JSON.parse(localStorage.getItem('prevue_guest_project') || '{}');
-                setResearchQuestion(savedDraft.researchQuestion || '');
-                setConcepts(normalizeLoadedConcepts(savedDraft.concepts));
-                setConceptAssist(normalizeConceptAssist(savedDraft.conceptAssist));
-                const savedCounts = normalizeManualCounts(savedDraft.manualCounts);
-                setManualCounts(savedCounts);
-                setSelectedDBs((prev) => selectDatabasesWithCounts(prev, savedCounts, { maxDatabases: capabilities.maxDatabases, isGuest: true }));
-                setNegativeKeywords(savedDraft.negativeKeywords || ['']);
-                setKeywordStyle(savedDraft.keywordStyle || 'balanced');
-                setConceptsGenerated(savedDraft.conceptsGenerated || false);
-                setKeywordsGenerated(savedDraft.keywordsGenerated || false);
-                setConceptsGenerationCount(Number(savedDraft.conceptsGenerationCount || 0));
-                setKeywordsGenerationCount(Number(savedDraft.keywordsGenerationCount || 0));
+                storage = window.localStorage;
             } catch (error) {
-                console.warn('Could not load guest draft:', error);
+                console.warn('Browser storage is not available:', error);
             }
-            return;
+            const { draft, canSave, damaged } = readGuestDraft(storage, readProjectData);
+            canSaveGuestDraft.current = canSave;
+            applyData(draft);
+            finish('ready');
+            if (damaged) {
+                toast.error(
+                    canSave
+                        ? "We couldn't read your saved draft. A copy of it is kept in this browser."
+                        : "We couldn't read your saved draft, so new changes won't be saved over it.",
+                    { id: 'guest-draft-damaged' }
+                );
+            }
+            return undefined;
         }
 
-        if (!db || !userId || !project?.id) return;
-        const docRef = doc(db, `users/${userId}/projects/${project.id}`);
-        getDoc(docRef).then(docSnap => {
-            if (docSnap.exists()) {
-                const data = docSnap.data();
-                setResearchQuestion(data.researchQuestion || '');
-
-                setConcepts(normalizeLoadedConcepts(data.concepts));
-                setConceptAssist(normalizeConceptAssist(data.conceptAssist));
-                // Databases with a saved count are selected again, so the counts stay visible
-                const savedCounts = normalizeManualCounts(data.manualCounts);
-                setManualCounts(savedCounts);
-                setSelectedDBs((prev) => selectDatabasesWithCounts(prev, savedCounts, { maxDatabases: capabilities.maxDatabases }));
-                setNegativeKeywords(data.negativeKeywords || ['']);
-                setKeywordStyle(data.keywordStyle || 'balanced');
-
-                // Load generation state
-                setConceptsGenerated(data.conceptsGenerated || false);
-                setKeywordsGenerated(data.keywordsGenerated || false);
-                setConceptsGenerationCount(Number(data.conceptsGenerationCount || (data.conceptsGenerated ? 1 : 0)));
-                setKeywordsGenerationCount(Number(data.keywordsGenerationCount || (data.keywordsGenerated ? 1 : 0)));
+        const load = async () => {
+            try {
+                if (!db) throw new Error('The database is not available');
+                const docSnap = await withTimeout(getDoc(doc(db, projectPath)), LOAD_TIMEOUT_MS);
+                if (cancelled) return;
+                const status = readLoadResult(docSnap);
+                const saver = getProjectSaver(projectPath, project.name);
+                if (status === 'ready') {
+                    const raw = docSnap.data();
+                    // Changes that have not reached the server yet are newer than the saved copy
+                    const unsaved = saver.getUnsaved();
+                    const data = readProjectData(unsaved ? { ...raw, ...unsaved } : raw);
+                    // Older projects have no generation counts
+                    if (!data.conceptsGenerationCount && data.conceptsGenerated) data.conceptsGenerationCount = 1;
+                    if (!data.keywordsGenerationCount && data.keywordsGenerated) data.keywordsGenerationCount = 1;
+                    applyData(data);
+                    if (unsaved) saver.retry();
+                } else if (status === 'missing') {
+                    saver.discard();
+                }
+                finish(status);
+            } catch (error) {
+                if (cancelled) return;
+                console.error('Could not load project:', error);
+                finish('failed');
             }
-        });
-    }, [project.id, userId, isGuestProject]);
+        };
+        load();
+        return () => { cancelled = true; };
+        // capabilities is left out on purpose: a plan change must not reload the project over unsaved edits
+    }, [loadKey, projectPath, isGuestProject]);
 
+    // Autosave. The first run after loading only records what is already saved.
     useEffect(() => {
-        if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
+        if (loadStatus !== 'ready') return undefined;
+        const dataToSave = {
+            researchQuestion,
+            concepts,
+            negativeKeywords,
+            keywordStyle,
+            conceptsGenerated,
+            keywordsGenerated,
+            conceptsGenerationCount,
+            keywordsGenerationCount,
+            conceptAssist,
+            manualCounts: serializeManualCounts(manualCounts),
+        };
+        const snapshot = JSON.stringify(dataToSave);
+        if (savedSnapshot.current === null) {
+            savedSnapshot.current = snapshot;
+            return undefined;
+        }
         debounceTimeout.current = setTimeout(() => {
+            if (!shouldSave(loadStatus, savedSnapshot.current, snapshot)) return;
             if (isGuestProject) {
+                if (!canSaveGuestDraft.current) return;
                 try {
-                    localStorage.setItem('prevue_guest_project', JSON.stringify({
-                        researchQuestion,
-                        concepts,
-                        negativeKeywords,
-                        keywordStyle,
-                        conceptsGenerated,
-                        keywordsGenerated,
-                        conceptsGenerationCount,
-                        keywordsGenerationCount,
-                        conceptAssist,
-                        manualCounts: serializeManualCounts(manualCounts),
-                        lastSaved: new Date().toISOString()
-                    }));
+                    localStorage.setItem(GUEST_DRAFT_KEY, JSON.stringify({ ...dataToSave, lastSaved: new Date().toISOString() }));
+                    savedSnapshot.current = snapshot;
                 } catch (error) {
                     console.warn('Could not save guest draft:', error);
                 }
                 return;
             }
-
-            if (!db || !userId || !project?.id) return;
-            const docRef = doc(db, `users/${userId}/projects/${project.id}`);
-            const dataToSave = {
-                researchQuestion,
-                concepts,
-                negativeKeywords,
-                keywordStyle,
-                conceptsGenerated,
-                keywordsGenerated,
-                conceptsGenerationCount,
-                keywordsGenerationCount,
-                conceptAssist,
-                manualCounts: serializeManualCounts(manualCounts),
-                lastSaved: serverTimestamp()
-            };
-            setDoc(docRef, dataToSave, { merge: true });
+            savedSnapshot.current = snapshot;
+            getProjectSaver(projectPath, project.name).save(dataToSave);
         }, 1000);
         return () => clearTimeout(debounceTimeout.current);
-    }, [researchQuestion, concepts, conceptAssist, manualCounts, negativeKeywords, keywordStyle, conceptsGenerated, keywordsGenerated, conceptsGenerationCount, keywordsGenerationCount, project.id, userId, isGuestProject]);
+    }, [loadStatus, projectPath, project.name, researchQuestion, concepts, conceptAssist, manualCounts, negativeKeywords, keywordStyle, conceptsGenerated, keywordsGenerated, conceptsGenerationCount, keywordsGenerationCount, isGuestProject]);
 
     useEffect(() => {
         if (step === 2) {
@@ -762,6 +851,35 @@ function ProjectEditor({ project, onBackToDashboard, onRequireLogin, onRequireSi
         );
     };
 
+    const renderLoadState = () => {
+        if (loadStatus === 'loading' || loadStatus === 'ready') {
+            return <LoadingProgress key={loadKey} label="Loading project…" done={loadStatus === 'ready'} onFinished={() => setRevealedKey(loadKey)} />;
+        }
+        const isMissing = loadStatus === 'missing';
+        return (
+            <div role="alert" className="mx-auto flex min-h-[400px] max-w-md flex-col items-center justify-center text-center">
+                <h2 className="text-lg font-semibold text-gray-900">
+                    {isMissing ? 'This project no longer exists' : "We couldn't load this project"}
+                </h2>
+                <p className="mt-2 text-sm text-gray-600">
+                    {isMissing
+                        ? 'It may have been deleted from another tab or device.'
+                        : 'Your saved work has not been changed. Check your connection and try again.'}
+                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    {!isMissing && (
+                        <button type="button" onClick={() => setLoadAttempt((n) => n + 1)} className="rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800">
+                            Retry
+                        </button>
+                    )}
+                    <button type="button" onClick={onBackToDashboard} className="rounded-md border border-gray-500 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50">
+                        Back to dashboard
+                    </button>
+                </div>
+            </div>
+        );
+    };
+
     return (
         <div className="bg-gray-50 min-h-screen font-sans">
             <ContextMenuComponent />
@@ -801,6 +919,7 @@ function ProjectEditor({ project, onBackToDashboard, onRequireLogin, onRequireSi
             <main>
                 <div className="mx-auto max-w-7xl py-6 sm:px-6 lg:px-8">
                     <div className="rounded-lg border bg-white p-6 md:p-10 shadow-lg">
+                        {!showEditor ? renderLoadState() : (<>
                         <div className="mb-8">{renderStepIndicator()}</div>
                         <div className="relative min-h-[400px] overflow-hidden">
                             <div
@@ -828,6 +947,7 @@ function ProjectEditor({ project, onBackToDashboard, onRequireLogin, onRequireSi
                                 )}
                             </div>
                         </div>
+                        </>)}
                     </div>
                 </div>
             </main>
