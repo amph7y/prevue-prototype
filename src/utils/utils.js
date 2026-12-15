@@ -9,10 +9,11 @@ function sleep(ms) {
 export function handleError(error, context = '', showToast = true) {
     console.error(`Error${context ? ` in ${context}` : ''}:`, error);
     
-    const userMessage = 'An error occurred. Please contact the administrator if this persists.';
+    const userMessage = error?.userMessage || 'An error occurred. Please contact the administrator if this persists.';
     
     if (showToast) {
-        toast.error(userMessage);
+        // The same server message (such as a reached limit) is shown once, not once per database
+        toast.error(userMessage, error?.userMessage ? { id: userMessage } : undefined);
     }
     
     return userMessage;
@@ -28,7 +29,7 @@ export async function retryAsync(fn, { tries = 5, baseDelayMs = 800, factor = 3 
         } catch (err) {
             lastError = err;
             attempt += 1;
-            if (attempt >= tries) break;
+            if (attempt >= tries || err?.noRetry) break;
             const delay = baseDelayMs * Math.pow(factor, attempt - 1);
             await sleep(delay);
         }

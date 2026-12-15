@@ -1,21 +1,14 @@
+import { postToServer } from './serverApi.js';
 
 async function fetchCoreData(query, offset = 0, limit = 25) {
   if (!query) return { totalHits: 0, data: [] };
 
-  const response = await fetch(`${import.meta.env.VITE_CORE_FB_URL}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      query,
-      limit,
-      offset,
-      exclude: ['fullText', 'links', 'outputs']
-    })
+  const response = await postToServer(import.meta.env.VITE_CORE_FB_URL, {
+    query,
+    limit,
+    offset,
+    exclude: ['fullText', 'links', 'outputs']
   });
-  
-  if (!response.ok) {
-    throw new Error(`Core API error: ${response.status} ${response.statusText}`);
-  }
   
   return await response.json();
 }

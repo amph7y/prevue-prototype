@@ -250,7 +250,7 @@ export const AuthProvider = ({ children }) => {
             // Send email verification
             try {
                 const actionCodeSettings = {
-                    url: 'https://prevue-testing.vercel.app/#',
+                    url: 'https://easyrevue.com/#',
                     handleCodeInApp: false
                 };
                 await sendEmailVerification(newUser, actionCodeSettings);

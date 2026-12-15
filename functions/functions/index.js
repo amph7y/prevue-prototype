@@ -11,13 +11,11 @@ const {setGlobalOptions} = require("firebase-functions");
 const {onRequest} = require("firebase-functions/https");
 const logger = require("firebase-functions/logger");
 const fetch = require('node-fetch');
-const cors = require('cors')({ origin: true });
 const functions = require('firebase-functions');
 const nodemailer = require('nodemailer');
 const {
   ValidationError,
   validateGeminiRequest,
-  validateFanarRequest,
   validatePubMedRequest,
   validateElsevierRequest,
   validateCoreRequest,
@@ -34,6 +32,11 @@ const {
   splitKeywordTask,
   mergeKeywordResults,
 } = require('./conceptTasks');
+const { HttpError, createAccess, readAllowedOrigins } = require('./access');
+
+// Only PreVue's own websites may call the functions from a browser (the list is in access.js;
+// ALLOWED_ORIGINS replaces it). This is an extra layer: the sign-in checks are the protection.
+const cors = require('cors')({ origin: readAllowedOrigins(process.env.ALLOWED_ORIGINS) });
 
 // For cost control, you can set the maximum number of containers that can be
 // running at the same time. This helps mitigate the impact of unexpected
@@ -57,15 +60,6 @@ setGlobalOptions({ maxInstances: 10 });
 
 // ---------- Safe request handling ----------
 
-// An error whose message is safe to show to the user
-class HttpError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.name = 'HttpError';
-    this.status = status;
-  }
-}
-
 // Only accept the HTTP method the app actually uses
 const allowMethod = (req, res, method) => {
   if (req.method === method) return true;
@@ -77,7 +71,12 @@ const allowMethod = (req, res, method) => {
 // Send a safe error to the browser. Details stay in the server logs only.
 const sendError = (res, error, context) => {
   if (error instanceof ValidationError || error instanceof HttpError || error instanceof AiResponseError) {
-    return res.status(error.status).json({ error: error.message });
+    if (error.retryAfterSeconds) res.set('Retry-After', String(error.retryAfterSeconds));
+    return res.status(error.status).json({
+      error: error.message,
+      ...(error.code && { code: error.code }),
+      ...(error.retryAfterSeconds && { retryAfterSeconds: error.retryAfterSeconds }),
+    });
   }
   logger.error(`${context} failed`, { name: error?.name, message: error?.message });
   return res.status(500).json({ error: 'Something went wrong. Please try again.' });
@@ -103,20 +102,42 @@ const escapeHtml = (value) => String(value)
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
+const admin = require('firebase-admin');
+const { FieldValue } = require('firebase-admin/firestore');
+
+// Initialize Firebase Admin if not already initialized
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
+const db = admin.firestore();
+
+// Sign-in, plan and usage checks for the AI and search functions
+const access = createAccess({ db, auth: admin.auth() });
+
+// Few copies of the AI functions, because each call costs money
+const AI_MAX_INSTANCES = 3;
+
 exports.callGeminiApi = functions.https.onRequest({
-  secrets: ["GEMINI_API_KEY"]
+  secrets: ["GEMINI_API_KEY"], maxInstances: AI_MAX_INSTANCES
 }, (req, res) => {
   return cors(req, res, async () => {
     if (!allowMethod(req, res, 'POST')) return;
     try {
+      const caller = await access.authorize(req, 'gemini');
       const { prompt } = validateGeminiRequest(req.body);
+      await access.consume(caller);
 
       // The API key goes in a header, not in the URL, so it can't leak through error messages or logs
       const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 
       const payload = {
         contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json" }
+        // The reply limit includes the model's thinking, so thinking has its own smaller limit
+        generationConfig: {
+          responseMimeType: "application/json",
+          maxOutputTokens: 4096,
+          thinkingConfig: { thinkingBudget: 1024 }
+        }
       };
 
       const response = await fetch(apiUrl, {
@@ -156,7 +177,9 @@ exports.searchCore = functions.https.onRequest({
   return cors(req, res, async () => {
     if (!allowMethod(req, res, 'POST')) return;
     try {
+      const caller = await access.authorize(req, 'core');
       const { query, limit, offset } = validateCoreRequest(req.body);
+      await access.consume(caller);
 
       const response = await fetch('https://api.core.ac.uk/v3/search/works', {
         method: 'POST',
@@ -192,8 +215,10 @@ exports.searchPubMed = functions.https.onRequest({
   return cors(req, res, async () => {
     if (!allowMethod(req, res, 'POST')) return;
     try {
+      const caller = await access.authorize(req, 'pubmed');
       // Only known PubMed endpoints and parameters are accepted
       const { endpoint, params } = validatePubMedRequest(req.body);
+      await access.consume(caller);
 
       // The API key goes in the request body only, never in the URL
       const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/${endpoint}`;
@@ -222,8 +247,10 @@ exports.searchElsevier = functions.https.onRequest({
   return cors(req, res, async () => {
     if (!allowMethod(req, res, 'POST')) return;
     try {
+      const caller = await access.authorize(req, 'elsevier');
       // dbKey becomes part of the URL, so only 'scopus' and 'embase' are accepted
       const { dbKey, query, limit, offset } = validateElsevierRequest(req.body);
+      await access.consume(caller);
 
       // The API key goes in a header, not in the URL
       const url = `https://api.elsevier.com/content/search/${dbKey}?query=${encodeURIComponent(query)}&count=${limit}&start=${offset}`;
@@ -254,7 +281,9 @@ exports.searchSemanticScholar = functions.https.onRequest({
   return cors(req, res, async () => {
     if (!allowMethod(req, res, 'POST')) return;
     try {
+      const caller = await access.authorize(req, 'semanticScholar');
       const { query, limit, offset } = validateSemanticScholarRequest(req.body);
+      await access.consume(caller);
 
       // Fixed field list: the app always asks for these same fields
       const fields = 'paperId,title,authors,year,citationCount,referenceCount,isOpenAccess,venue,abstract,url,fieldsOfStudy,externalIds';
@@ -303,7 +332,7 @@ exports.searchSemanticScholar = functions.https.onRequest({
 
       const data = await apiResponse.json();
       logger.info('SemanticScholar proxy response', { status: apiResponse.status, total: data?.total, count: data?.data?.length });
-      res.set('Cache-Control', 'public, max-age=60, s-maxage=60');
+      res.set('Cache-Control', 'private, no-store');
       res.json(data);
     } catch (error) {
       sendError(res, error, 'Semantic Scholar search');
@@ -313,13 +342,6 @@ exports.searchSemanticScholar = functions.https.onRequest({
 
 
 // Admin functions for user management
-const admin = require('firebase-admin');
-const { FieldValue } = require('firebase-admin/firestore');
-
-// Initialize Firebase Admin if not already initialized
-if (!admin.apps.length) {
-  admin.initializeApp();
-}
 // Helper to create SMTP transporter at request time (secrets available only then)
 const createSmtpTransport = () => {
   const host = process.env.SMTP_HOST;
@@ -344,8 +366,6 @@ const createSmtpTransport = () => {
     return null;
   }
 };
-
-const db = admin.firestore();
 
 // Helper function to verify admin access
 const verifyAdminAccess = async (req) => {
@@ -445,7 +465,7 @@ exports.createUser = functions.https.onRequest({
       });
 
       // Generate a verification link
-      const fallbackUrl = 'https://prevue-testing.vercel.app/#';
+      const fallbackUrl = 'https://easyrevue.com/#';
       const actionCodeSettings = {
         url: fallbackUrl,
         handleCodeInApp: false
@@ -656,7 +676,7 @@ exports.healthCheck = functions.https.onRequest((req, res) => {
 const FANAR_DEFAULT_MODEL = "Fanar-C-2-27B";
 
 // Sends instructions to Fanar and returns only the reply text
-const askFanar = async (prompt, { model = FANAR_DEFAULT_MODEL, maxTokens }) => {
+const askFanar = async (prompt, { maxTokens }) => {
   const response = await fetch("https://api.fanar.qa/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -664,7 +684,7 @@ const askFanar = async (prompt, { model = FANAR_DEFAULT_MODEL, maxTokens }) => {
       "Authorization": `Bearer ${process.env.FANAR_API_KEY}`,
     },
     body: JSON.stringify({
-      model,
+      model: FANAR_DEFAULT_MODEL,
       messages: [{ role: "user", content: prompt }],
       temperature: 0.3,
       max_tokens: maxTokens,
@@ -700,12 +720,13 @@ const runConceptTaskOnce = async (task) => {
 const KEYWORD_RETRY_WINDOW_MS = 45000;
 const KEYWORD_RETRY_DELAY_MS = 1500;
 
-const runKeywordGroup = async (group, startedAt) => {
+const runKeywordGroup = async (group, startedAt, countRetry) => {
   try {
     return await runConceptTaskOnce(group);
   } catch (error) {
     if (Date.now() - startedAt > KEYWORD_RETRY_WINDOW_MS) throw error;
     logger.warn('Keyword group failed, trying once more', { concepts: group.input.concepts.length });
+    await countRetry();
     await new Promise((resolve) => setTimeout(resolve, KEYWORD_RETRY_DELAY_MS));
     return runConceptTaskOnce(group);
   }
@@ -713,32 +734,28 @@ const runKeywordGroup = async (group, startedAt) => {
 
 exports.callFanarApi = functions.https.onRequest(
   // Keyword replies can be long, so allow up to 2 minutes
-  { secrets: ["FANAR_API_KEY"], timeoutSeconds: 120 },
+  { secrets: ["FANAR_API_KEY"], timeoutSeconds: 120, maxInstances: AI_MAX_INSTANCES },
   (req, res) => {
     return cors(req, res, async () => {
       if (!allowMethod(req, res, 'POST')) return;
       try {
+        const caller = await access.authorize(req, 'fanar');
         // Step 1 AI tasks: the server writes the AI instructions and checks the reply
-        if (req.body && typeof req.body === 'object' && req.body.task !== undefined) {
-          const task = validateConceptTaskRequest(req.body);
-          if (task.task === 'generateKeywords') {
-            // Up to 8 concepts per AI call (so at most 4 calls for 25 concepts), all sent
-            // at the same time. If any group still fails after its retry, the whole
-            // request fails, so the browser does not count it as a keyword generation.
-            const startedAt = Date.now();
-            const results = await Promise.all(splitKeywordTask(task).map((group) => runKeywordGroup(group, startedAt)));
-            return res.json({ data: mergeKeywordResults(task, results) });
-          }
-          return res.json({ data: await runConceptTaskOnce(task) });
+        const task = validateConceptTaskRequest(req.body);
+        if (task.task === 'generateKeywords') {
+          // Up to 8 concepts per AI call (so at most 4 calls for 25 concepts), all sent
+          // at the same time. If any group still fails after its retry, the whole
+          // request fails, so the browser does not count it as a keyword generation.
+          // Every AI call, and every retry, counts towards the caller's limit.
+          const groups = splitKeywordTask(task);
+          await access.consume(caller, groups.length);
+          const startedAt = Date.now();
+          const countRetry = () => access.consume(caller);
+          const results = await Promise.all(groups.map((group) => runKeywordGroup(group, startedAt, countRetry)));
+          return res.json({ data: mergeKeywordResults(task, results) });
         }
-
-        // Older mode: the browser sends its own prompt. The new website no longer uses it,
-        // so it can be switched off once the new website is live everywhere.
-        // Only a plain prompt and the model the app uses are accepted.
-        const { prompt, model } = validateFanarRequest(req.body);
-        const text = await askFanar(prompt, { model, maxTokens: 600 });
-        // Return only the generated text, not the provider's full reply
-        return res.json({ text });
+        await access.consume(caller);
+        return res.json({ data: await runConceptTaskOnce(task) });
       } catch (error) {
         return sendError(res, error, "Fanar request");
       }

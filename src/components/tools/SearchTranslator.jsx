@@ -58,7 +58,7 @@ function errorSnippet(search, position) {
 function aiErrorMessage(error) {
     if (error instanceof QuestionSearchError) return error.message;
     const message = error && typeof error.message === 'string' ? error.message : '';
-    if (!message || /^API error|Failed to fetch|NetworkError|Load failed|unexpected response/i.test(message)) {
+    if (!message || /^The server replied with an error|Failed to fetch|NetworkError|Load failed|unexpected response/i.test(message)) {
         return "PreVue couldn't reach its AI service. Please try again in a minute, or paste a search instead.";
     }
     return message.length > 200 ? `${message.slice(0, 200)}…` : message;

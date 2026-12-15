@@ -19,7 +19,7 @@ class ValidationError extends Error {
 }
 
 const LIMITS = Object.freeze({
-  PROMPT_MAX_CHARS: 50000, // the app's prompts are about 4,000 characters plus the user's text
+  PROMPT_MAX_CHARS: 10000, // the app's prompts are a few hundred characters plus the user's topic
   QUERY_MAX_CHARS: 20000, // long Boolean search strings
   PUBMED_MAX_RESULTS: 500, // the app asks for up to 100 per page and 50 per export batch
   PUBMED_MAX_IDS: 500,
@@ -35,7 +35,6 @@ const LIMITS = Object.freeze({
 
 const PUBMED_ENDPOINTS = Object.freeze(['esearch.fcgi', 'esummary.fcgi', 'efetch.fcgi']);
 const ELSEVIER_DATABASES = Object.freeze(['scopus', 'embase']);
-const FANAR_MODELS = Object.freeze(['Fanar-C-2-27B']);
 const ROLES = Object.freeze(['user', 'admin']);
 const ACCESS_LEVELS = Object.freeze(['free', 'premium']);
 
@@ -97,14 +96,6 @@ function requireOneOf(value, name, allowed) {
 function validateGeminiRequest(body) {
   const { prompt } = asObject(body);
   return { prompt: requireText(prompt, 'Prompt', LIMITS.PROMPT_MAX_CHARS) };
-}
-
-function validateFanarRequest(body) {
-  const { prompt, model } = asObject(body);
-  return {
-    prompt: requireText(prompt, 'Prompt', LIMITS.PROMPT_MAX_CHARS),
-    model: isMissing(model) ? FANAR_MODELS[0] : requireOneOf(model, 'Model', FANAR_MODELS),
-  };
 }
 
 // ---------- Search functions ----------
@@ -383,7 +374,6 @@ module.exports = {
   CONCEPT_LIMITS,
   validateConceptTaskRequest,
   validateGeminiRequest,
-  validateFanarRequest,
   validatePubMedRequest,
   validateElsevierRequest,
   validateCoreRequest,

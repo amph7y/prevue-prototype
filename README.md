@@ -40,3 +40,13 @@ To update firebase secrets, cd to functions/ folder and use the following comman
 2. firebase functions:secrets:set GEMINI_API_KEY
 
 3. firebase deploy --only functions
+
+## Access and usage limits
+`functions/functions/access.js` decides who may call the AI and search functions, and how many times a day and a minute. A request is refused if these checks can't be completed.
+
+- **Plans and limits:** edit `SERVICES`, `LIMITS` and `SHARED_LIMITS`, then deploy the functions.
+- **Off switch (no deploy needed):** in Firestore, create the document `server_settings/access` and set `aiEnabled` or `searchEnabled` to `false`.
+- **Allowed websites:** the list is `DEFAULT_ORIGINS`. To replace it, set `ALLOWED_ORIGINS` (comma-separated) in `functions/functions/.env`.
+- **Clean-up:** in Firestore, add a time-to-live policy on the field `expireAt` of the collection `usage_counters`. Without it, old counters are never deleted.
+
+Deploy the website before the functions. The older website sends no sign-in token, so the new functions refuse it for everything except guest features.

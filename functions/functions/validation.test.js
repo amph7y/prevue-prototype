@@ -27,11 +27,8 @@ test('Gemini: rejects missing, empty, non-text and oversized prompts', () => {
   throwsValidation(() => v.validateGeminiRequest([]), /JSON object/);
 });
 
-test('Fanar: uses the app model by default and rejects other models', () => {
-  assert.deepEqual(v.validateFanarRequest({ prompt: 'hi' }), { prompt: 'hi', model: 'Fanar-C-2-27B' });
-  assert.equal(v.validateFanarRequest({ prompt: 'hi', model: 'Fanar-C-2-27B' }).model, 'Fanar-C-2-27B');
-  throwsValidation(() => v.validateFanarRequest({ prompt: 'hi', model: 'some-other-model' }), /not supported/);
-  throwsValidation(() => v.validateFanarRequest({ messages: [{ role: 'system', content: 'x' }] }), /Prompt is required/);
+test('Fanar: a prompt written by the caller is refused', () => {
+  throwsValidation(() => v.validateConceptTaskRequest({ prompt: 'hi', model: 'Fanar-C-2-27B' }), /Task is not supported/);
 });
 
 test('PubMed: keeps only known parameters', () => {

@@ -587,6 +587,9 @@ export const GlobalDownloadProvider = ({ children, currentProjectId = null }) =>
         
         console.log(`Final target: ${finalTarget} (quota: ${globalTarget}, mode: ${options?.exportFullDataset ? 'full_dataset' : 'capped'}), DB targets:`, dbTargets);
         
+        // Set when the server refuses a request, for example because a limit is reached
+        let refusal = null;
+
         // Create all database tasks upfront
         const databaseTasks = databasesToExport.map(async (dbKey) => {
             const query = queries[dbKey];
@@ -729,6 +732,7 @@ export const GlobalDownloadProvider = ({ children, currentProjectId = null }) =>
                     
                 } catch (error) {
                     console.error(`❌ ${dbKey} failed at offset ${offset}:`, error.message);
+                    if (error.userMessage) refusal = error.userMessage;
                     break;
                 }
                 offset += currentBatchSize;
@@ -768,6 +772,12 @@ export const GlobalDownloadProvider = ({ children, currentProjectId = null }) =>
                 console.log(`❌ ${dbKey}: Failed or no articles`);
             }
         });
+        
+        // Tell the user why records are missing. With nothing to save, the export has failed.
+        if (refusal) {
+            if (allArticles.length === 0) throw new Error(refusal);
+            toast.error(`Some records are missing from this export. ${refusal}`, { id: refusal });
+        }
         
         // Final check: ensure we don't exceed the final target (quota + caps)
         if (allArticles.length > finalTarget) {

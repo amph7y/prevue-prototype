@@ -1,22 +1,14 @@
+import { postToServer } from './serverApi.js';
 
 async function fetchElsevierData(dbKey, query, retmax = 25, start = 0) {
     if (!query) return { 'search-results': { 'opensearch:totalResults': 0, entry: [] } };
     
-    const response = await fetch(`${import.meta.env.VITE_ELSEVIER_FB_URL}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            dbKey,
-            query,
-            limit: retmax,
-            offset: start
-        })
+    const response = await postToServer(import.meta.env.VITE_ELSEVIER_FB_URL, {
+        dbKey,
+        query,
+        limit: retmax,
+        offset: start
     });
-
-    if (!response.ok) {
-        const errorBody = await response.json().catch(() => ({}));
-        throw new Error(`API Error (${response.status}): ${errorBody.error || `Unknown ${dbKey} Error`}`);
-    }
 
     return await response.json();
 }

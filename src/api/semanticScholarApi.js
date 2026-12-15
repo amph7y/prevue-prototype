@@ -1,4 +1,6 @@
+import { postToServer } from './serverApi.js';
 const SEMANTIC_SCHOLAR_FB_URL = import.meta.env.VITE_SEMANTIC_SCHOLAR_FB_URL;
+const MAX_BUSY_ATTEMPTS = 4;
 let pending = Promise.resolve();
 
 async function fetchSemanticScholarData(query, offset = 0, limit = 100) {
@@ -8,50 +10,28 @@ async function fetchSemanticScholarData(query, offset = 0, limit = 100) {
         const fields = 'paperId,title,authors,year,citationCount,referenceCount,isOpenAccess,venue,abstract,url,fieldsOfStudy,externalIds';
         const sanitizedQuery = sanitizeForSemanticScholar(query);
 
-        async function retryUntilSuccess() {
-            while (true) {
-                const response = await fetch(`${SEMANTIC_SCHOLAR_FB_URL}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ query: sanitizedQuery, limit, offset, fields })
-                });
-                if (response.status === 429) {
-                    const retryAfter = response.headers.get('retry-after');
-                    const retryMs = retryAfter ? Number(retryAfter) * 1000 : 2000;
-                    await new Promise(r => setTimeout(r, retryMs));
-                    continue;
-                }
-                // Handle wrapped backend error (status 429 or 500 with Too Many Requests)
-                if (!response.ok) {
-                    let errorMsg = '';
-                    let errorData = null;
-                    try { 
-                        errorData = await response.json();
-                        errorMsg = errorData.error || ''; 
-                    } catch {
-                        try { errorMsg = await response.text(); } catch {}
-                    }
-                    if (response.status === 429 || /Too Many Requests/i.test(errorMsg)) {
-                        await new Promise(r => setTimeout(r, 2000));
-                        continue;
-                    }
-                    // Handle 400 Bad Request - offset/limit not available (end of results)
-                    if (response.status === 400 && /not available/i.test(errorMsg)) {
-                        // Return empty results instead of throwing error
+        async function requestWithRetry() {
+            for (let attempt = 1; ; attempt += 1) {
+                try {
+                    const response = await postToServer(SEMANTIC_SCHOLAR_FB_URL, { query: sanitizedQuery, limit, offset, fields });
+                    const data = await response.json();
+                    await new Promise(r => setTimeout(r, 200));
+                    return data;
+                } catch (error) {
+                    // 400 "not available": the end of the results, so return none
+                    if (error.status === 400 && /not available/i.test(error.message)) {
                         console.warn(`Semantic Scholar: Requested offset ${offset} with limit ${limit} is not available. Returning empty results.`);
                         return { total: 0, data: [] };
                     }
-                    throw new Error(`Semantic Scholar API error: ${response.status} ${response.statusText} ${errorMsg}`);
+                    const isBusy = error.status === 429 || /Too Many Requests/i.test(error.message);
+                    if (!isBusy || error.noRetry || attempt >= MAX_BUSY_ATTEMPTS) throw error;
+                    await new Promise(r => setTimeout(r, 2000 * attempt));
                 }
-                const data = await response.json();
-                await new Promise(r => setTimeout(r, 200));
-                return data;
             }
         }
 
-        pending = pending.then(retryUntilSuccess);
+        // One request at a time. A failed request must not stop the ones after it.
+        pending = pending.catch(() => {}).then(requestWithRetry);
         return await pending;
     } catch (error) {
         console.error('Semantic Scholar API error:', error);

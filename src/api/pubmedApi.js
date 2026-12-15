@@ -1,18 +1,8 @@
+import { postToServer } from './serverApi.js';
 
 async function fetchPubmed(endpoint, params, retmode = 'json') {
     try {
-        const response = await fetch(`${import.meta.env.VITE_PUBMED_FB_URL}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                endpoint,
-                params
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error(`PubMed API error: ${response.status} ${response.statusText}`);
-        }
+        const response = await postToServer(import.meta.env.VITE_PUBMED_FB_URL, { endpoint, params });
 
         if (retmode === 'json') {
             try {
