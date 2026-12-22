@@ -295,7 +295,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
         setContactUsFeedbackMessage({ state: 'error', message: error.message });
         setTimeout(() => setErrorMessage(''), 5000);
       } else {
-        const subject = encodeURIComponent(`PreVue Contact - ${name}`);
+        const subject = encodeURIComponent(`ReVue Contact - ${name}`);
         const body = encodeURIComponent(`${message}\n\nFrom: ${name}\nEmail: ${email}\nPhone: ${phone}`);
         window.location.href = `mailto:prevue.ai@gmail.com?subject=${subject}&body=${body}`;
       }
@@ -395,7 +395,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
 
     <div className="bg-white text-text-dark font-inter">
       <Header
-        title="ReVue"
+        title=""
         showNav={true}
         activeSection={activeSection}
         onNavItemClick={scrollToSection}
@@ -432,7 +432,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
       {/* Hero Section */}
       <main ref={heroRef} data-section="hero" className="relative isolate">
         <div className="hero-bg">
-          <div className="mx-auto max-w-7xl px-6 pt-24 pb-16 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-24">
+          <div className="mx-auto max-w-7xl px-6 pt-10 pb-16 sm:pt-12 sm:pb-24 lg:pt-16 lg:pb-24">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 
               {/* Left: Text */}
@@ -489,7 +489,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                       <span className="w-3 h-3 rounded-full bg-green-400" />
                     </div>
                     <div className="mx-auto text-xs text-gray-400 bg-white border border-gray-200 rounded-md px-3 py-1">
-                      app.prevue.ai/project/new
+                      easyrevue.com
                     </div>
                   </div>
 
@@ -1549,7 +1549,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
       <footer className="bg-text-dark">
         <div className="mx-auto max-w-7xl px-6 py-8 lg:px-8">
           <div className="mt-8 border-t border-white/10 pt-8 text-center">
-            <p className="text-sm leading-5 text-gray-400">&copy; 2024 PreVue Prototype. For research and testing purposes only.</p>
+            <p className="text-sm leading-5 text-gray-400">&copy; 2024 ReVue. For research and testing purposes only.</p>
           </div>
         </div>
       </footer>

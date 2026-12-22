@@ -79,9 +79,9 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
                     <div className="text-center">
                         <div className="mx-auto h-20 w-20 flex items-center justify-center rounded-full bg-white shadow-lg">
                             <img
-                                src="/PreVue Logo.png"
-                                alt="PreVue"
-                                className="h-12 w-auto"
+                                src="/icon-512.png"
+                                alt="ReVue"
+                                className="h-12 w-12 rounded-xl"
                             />
                         </div>
                         <h2 className="mt-6 text-3xl font-extrabold text-text-dark">

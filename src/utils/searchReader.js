@@ -14,7 +14,7 @@
 //   { type: 'heading', text, subheading, explode, major, vocabulary? }
 //       vocabulary: 'mesh' (when missing), 'emtree', 'cinahl', 'apa' or 'index'
 //   { type: 'unsupported', text, quoted, tag, source?, raw?, passthrough? }
-//       limits PreVue can't translate (dates, languages...). source is missing for PubMed.
+//       limits ReVue can't translate (dates, languages...). source is missing for PubMed.
 
 export const MAX_SEARCH_CHARS = 20000;
 const MAX_DEPTH = 40; // brackets inside brackets
@@ -45,7 +45,7 @@ const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const isSpace = (ch) => /\s/.test(ch);
 const shorten = (text) => (text.length > MAX_LABEL_CHARS ? `${text.slice(0, MAX_LABEL_CHARS)}...` : text);
 
-// ---------- The syntaxes PreVue can read ----------
+// ---------- The syntaxes ReVue can read ----------
 
 // family: how the text is read. vocabulary: the thesaurus its subject headings come from.
 export const SYNTAXES = Object.freeze([
@@ -62,7 +62,7 @@ export const SYNTAXES = Object.freeze([
 ]);
 export const findSyntax = (key) => SYNTAXES.find((syntax) => syntax.key === key) || null;
 
-// What field codes search, in PreVue's terms: ti, ab, tw (text words), all, kw (keywords,
+// What field codes search, in ReVue's terms: ti, ab, tw (text words), all, kw (keywords,
 // read as the closest field), heading (a subject heading) or limit (not translated).
 const codeTable = (entries) => new Map(Object.entries(entries));
 const OVID_CODES = codeTable({ ti: 'ti', ab: 'ab', ot: 'ti', tw: 'tw', mp: 'all', af: 'all', kw: 'kw', kf: 'kw', id: 'kw', sh: 'heading' });
@@ -91,7 +91,7 @@ const SCOPUS_LIMITS = new Set(['SRCTITLE', 'EXACTSRCTITLE', 'SRCTYPE', 'SRCID', 
     'MANUFACTURER', 'ARTNUM', 'VOLUME', 'ISSUE', 'PAGES', 'PAGEFIRST', 'PAGELAST', 'PUBYEAR', 'PUBDATETXT']);
 const GOOGLE_PREFIXES = codeTable({ intitle: 'ti', allintitle: 'ti', intext: 'all', allintext: 'all', author: 'limit', source: 'limit', site: 'limit' });
 
-// One or more field codes together (for example ti,ab,kw) as one PreVue field
+// One or more field codes together (for example ti,ab,kw) as one ReVue field
 function resolveCodes(codes, table) {
     const kinds = codes.map((code) => (table.has(code) ? table.get(code) : 'limit'));
     if (kinds.length === 0 || kinds.includes('limit')) return { kind: 'limit' };
@@ -385,7 +385,7 @@ function makeLexer(text, start, end, syntax, env) {
             const close = text.indexOf('}', i + 1);
             const inside = close === -1 || close >= end ? '' : text.slice(i + 1, close);
             const m = inside.match(/^\s*(OR|AND)\s+(#\d{1,4}(?:\s*-\s*#\d{1,4})?(?:\s*,?\s*#\d{1,4}(?:\s*-\s*#\d{1,4})?)*)\s*$/i);
-            if (!m) throw new SearchSyntaxError('PreVue can only read { } in the form {OR #1-#4}.', i);
+            if (!m) throw new SearchSyntaxError('ReVue can only read { } in the form {OR #1-#4}.', i);
             if (!env.refs) throw new SearchSyntaxError(`Search history numbers like {${inside.trim()}} can't be translated. Paste the full search instead.`, i);
             tokens.push({ type: 'refset', op: m[1].toUpperCase(), labels: expandRanges(m[2].replace(/#/g, ''), i), pos: i, end: close + 1 });
             i = close + 1;
@@ -440,7 +440,7 @@ function makeLexer(text, start, end, syntax, env) {
             MESH_DESCRIPTOR.lastIndex = i;
             const found = MESH_DESCRIPTOR.exec(text);
             const m = found && i + found[0].length <= end ? found : null;
-            if (!m) throw new SearchSyntaxError('PreVue can only read "MeSH descriptor: [name] explode all trees" or "this term only".', i);
+            if (!m) throw new SearchSyntaxError('ReVue can only read "MeSH descriptor: [name] explode all trees" or "this term only".', i);
             const subheading = m[3] ? m[3].trim() || null : null;
             const node = {
                 type: 'heading', text: m[1].replace(/\s+/g, ' ').trim(), subheading, explode: /explode/i.test(m[2] || ''), major: false, vocabulary: 'mesh', source: 'cochrane', pos: i,
@@ -968,7 +968,7 @@ function applyField(node, field) {
 
 // ---------- Tidying the tree ----------
 
-// Proximity (a NEAR/3 b) becomes PreVue's proximity term: "a b" within 2 words.
+// Proximity (a NEAR/3 b) becomes ReVue's proximity term: "a b" within 2 words.
 // (a OR b) NEAR/3 c becomes "a c" OR "b c".
 function lowerNear(node, env) {
     if (!node) return node;
@@ -991,14 +991,14 @@ function lowerNear(node, env) {
     }
     const distances = [...new Set(node.ops.map((op) => op.distance))];
     const distance = Math.max(...distances);
-    if (distances.length > 1) env.note('nearDistances', 'One proximity search used different distances, so PreVue used the largest one.');
+    if (distances.length > 1) env.note('nearDistances', 'One proximity search used different distances, so ReVue used the largest one.');
     node.ops.filter((op) => op.assumed).forEach((op) => {
         env.note(`assumed-${op.assumed}`, `${op.text} without a number was read as ${op.assumed}. Add the number you want.`);
     });
     const ordered = node.ops.some((op) => op.ordered);
     const fields = [...new Set(node.items.flatMap((item) => fieldsOf(item)).filter(Boolean))];
     const field = node.field || fields[0] || null;
-    if (fields.length > 1) env.note('nearFields', 'Words in one proximity search had different fields, so PreVue used one field for all of them.');
+    if (fields.length > 1) env.note('nearFields', 'Words in one proximity search had different fields, so ReVue used one field for all of them.');
     const terms = combinations.map((combination) => {
         const words = combination.flatMap((term) => term.text.split(' '));
         const text = words.join(' ');
@@ -1375,7 +1375,7 @@ export function readSearch(rawText, syntaxKey = 'auto') {
             }
         }
         const unused = numbered.lines.map((line) => line.number).filter((n) => !used.has(n));
-        lineNote = `This is a numbered search with ${numbered.lines.length} lines. PreVue translated the last line (${last.number}) and wrote out the lines it uses in full.`;
+        lineNote = `This is a numbered search with ${numbered.lines.length} lines. ReVue translated the last line (${last.number}) and wrote out the lines it uses in full.`;
         if (unused.length) {
             lineNote += ` Line${unused.length === 1 ? '' : 's'} ${unused.join(', ')} ${unused.length === 1 ? "isn't" : "aren't"} used by the last line, so ${unused.length === 1 ? "it isn't" : "they aren't"} included.`;
         }
@@ -1399,9 +1399,9 @@ export function readSearch(rawText, syntaxKey = 'auto') {
     const notes = [];
     if (lineNote) notes.push(lineNote);
     if (firstImplicit !== null && syntax.family === 'pubmed') {
-        notes.push('Some terms have no operator between them. PreVue joined them with AND, as PubMed does.');
+        notes.push('Some terms have no operator between them. ReVue joined them with AND, as PubMed does.');
     } else if (firstImplicit !== null && FAMILIES[syntax.family].adjacency === 'phrase') {
-        notes.push('Some parts of the search have no operator between them. PreVue joined them with AND.');
+        notes.push('Some parts of the search have no operator between them. ReVue joined them with AND.');
     }
     if (groupTags.length) {
         notes.push(`PubMed's help says to tag each term separately, so [${groupTags[0]}] after brackets was applied to each untagged term inside them.`);
@@ -1413,7 +1413,7 @@ export function readSearch(rawText, syntaxKey = 'auto') {
     }
     notes.push(...env.noteList());
     if (env.mixed) {
-        notes.push(`AND, OR and NOT are mixed without brackets in places, so PreVue read them ${FAMILIES[syntax.family].order}. The translations add brackets: check that they mean what you intended.`);
+        notes.push(`AND, OR and NOT are mixed without brackets in places, so ReVue read them ${FAMILIES[syntax.family].order}. The translations add brackets: check that they mean what you intended.`);
     }
     return { tree, notes, syntax: syntaxInfo };
 }

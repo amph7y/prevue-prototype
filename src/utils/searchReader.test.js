@@ -257,7 +257,7 @@ function randomTree(random, depth = 0, parentType = null) {
     return { type, items: Array.from({ length: count }, () => randomTree(random, depth + 1, type)) };
 }
 
-// How each database writes PreVue's fields, as they come back when read
+// How each database writes ReVue's fields, as they come back when read
 const FIELDS_BACK = {
     ovidMedline: { tiab: 'tiab', ti: 'ti', ab: 'ab', tw: 'tw', all: 'all', none: null },
     embase: { tiab: 'tiab', ti: 'ti', ab: 'ab', tw: 'tiab', all: null, none: null },

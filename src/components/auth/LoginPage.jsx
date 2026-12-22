@@ -62,13 +62,13 @@ const LoginPage = ({ onSuccess, onBackToLanding, onGoToRegister }) => {
                     <div className="text-center">
                         <div className="mx-auto h-20 w-20 flex items-center justify-center rounded-full bg-white shadow-lg">
                             <img
-                                src="/PreVue Logo.png"
-                                alt="PreVue"
-                                className="h-12 w-auto"
+                                src="/icon-512.png"
+                                alt="ReVue"
+                                className="h-12 w-12 rounded-xl"
                             />
                         </div>
                         <h2 className="mt-6 text-3xl font-extrabold text-text-dark">
-                            Welcome to PreVue
+                            Welcome to ReVue
                         </h2>
                         <p className="mt-2 text-sm text-gray-600">
                             Sign in to forge your definitive search strategy
@@ -135,7 +135,7 @@ const LoginPage = ({ onSuccess, onBackToLanding, onGoToRegister }) => {
                         
                         <div className="text-center">
                             <p className="text-xs text-gray-500">
-                                Join researchers worldwide using PreVue to revolutionize their search strategies
+                                Join researchers worldwide using ReVue to revolutionize their search strategies
                             </p>
                             <p className="text-sm text-gray-600 mt-2">
                                 Don't have an account?{' '}

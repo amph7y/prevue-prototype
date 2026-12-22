@@ -163,7 +163,7 @@ test('Semantic Scholar: one phrase from each part, up to six, without exclusions
 test('notes about the search itself: missing operators, tags after brackets, terms without a tag', () => {
     const { notes } = translateSearch('(heart attack OR stroke)[tiab] "aspirin" outcome');
     assert.equal(notes.length, 3);
-    assert.match(notes[0], /PreVue joined them with AND/);
+    assert.match(notes[0], /ReVue joined them with AND/);
     assert.match(notes[1], /\[tiab\] after brackets was applied to each untagged term inside them/);
     assert.match(notes[2], /^2 terms have no field tag \(for example "aspirin"\)/);
     const out = byKey('(heart attack OR stroke)[tiab] "aspirin"');
@@ -332,7 +332,7 @@ test('random text never crashes: it is translated or gets a clear message', () =
     }
 });
 
-test('PreVue\'s own PubMed queries (Step 2) always translate, keeping every term', () => {
+test('ReVue\'s own PubMed queries (Step 2) always translate, keeping every term', () => {
     const random = seededRandom(31);
     const pick = (list) => list[Math.floor(random() * list.length)];
     for (let i = 0; i < 300; i += 1) {

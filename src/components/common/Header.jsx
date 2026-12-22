@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext.jsx';
 import { SHOW_PRICING } from '../../config/features.js';
 
 function Header({
-  title = "ReVue",
+  title = "",
   showNav = false,
 
   // ✅ new props for landing nav
@@ -62,10 +62,10 @@ function Header({
                 onClick={onLogoClick}
                 className="flex items-center hover:opacity-80 transition-opacity"
               >
-                <img src="/PreVue Logo.png" alt="PreVue" className="h-9 w-auto" />
+                <img src="/revue-logo.png" alt="ReVue" className="h-8 w-auto" />
               </button>
             ) : (
-              <img src="/PreVue Logo.png" alt="PreVue" className="h-9 w-auto" />
+              <img src="/revue-logo.png" alt="ReVue" className="h-8 w-auto" />
             )}
 
             {/* Optional title (hide on landing if you want) */}

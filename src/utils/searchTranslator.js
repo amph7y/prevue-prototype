@@ -70,7 +70,7 @@ export const CHECK = Object.freeze({
     googleSyntax: 'Google Scholar ignores some search syntax, sometimes including brackets. Check the results.',
     googleExclude: "This exclusion (NOT) can't be written for Google Scholar, so it was left out.",
     googleLength: `Google Scholar reads only the first ${GOOGLE_SCHOLAR_MAX_CHARS} characters of a search. Shorten this search there.`,
-    coreTiab: "CORE has no title-and-abstract field, so [tiab] terms search all fields, as in PreVue's live CORE search.",
+    coreTiab: "CORE has no title-and-abstract field, so [tiab] terms search all fields, as in ReVue's live CORE search.",
     semanticScholar: "Semantic Scholar's search box doesn't support AND, OR, NOT or brackets. This is a short keyword version with one phrase from each part of your search.",
     pubmedProximityField: 'PubMed can only search for words near each other in titles or titles and abstracts, so this uses [tiab].',
     pubmedProximityWildcard: 'PubMed ignores proximity (~) when a word has a wildcard (*). Remove the * or check the results.',
@@ -225,7 +225,7 @@ function compileList(node, dialect, ctx, isTop) {
     if (entries.length === 1) return entries[0];
 
     const opText = node.type === 'or' ? dialect.ops.OR : dialect.ops.AND;
-    // Concept blocks go on their own lines, like PreVue's own queries
+    // Concept blocks go on their own lines, like ReVue's own queries
     const lineBreaks = isTop && node.type === 'and' && dialect.multiLine && entries.some((e) => !e.safe || e.block);
     let joiner = opText ? ` ${opText} ` : ' ';
     if (lineBreaks) joiner = `\n\n${opText}\n\n`;
@@ -476,7 +476,7 @@ const SCOPUS = aroundTermDialect({
     ownVocabulary: 'index',
 });
 
-// CORE: the same field codes PreVue uses for its live CORE search
+// CORE: the same field codes ReVue uses for its live CORE search
 const CORE_PREFIX = Object.freeze({ ti: 'title:', ab: 'abstract:' });
 const CORE = {
     ops: OPS,

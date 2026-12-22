@@ -7,7 +7,7 @@ export const MAX_MANUAL_COUNT = 1000000000;
 const MAX_SAVED_ITEMS = 50;
 const FINGERPRINT = /^[0-9a-f]{8}$/;
 
-// Databases PreVue can't search itself: the researcher runs the query there and enters the count
+// Databases ReVue can't search itself: the researcher runs the query there and enters the count
 export const MANUAL_ONLY_DATABASES = Object.freeze(['embase', 'googleScholar']);
 export const isManualOnly = (dbKey) => MANUAL_ONLY_DATABASES.includes(dbKey);
 

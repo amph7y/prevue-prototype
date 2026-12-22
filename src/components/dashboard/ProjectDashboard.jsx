@@ -240,7 +240,7 @@ function ProjectDashboard({ onSelectProject, userId, user, onBackToLanding, onGo
                     <div className="mx-auto max-w-7xl py-6 sm:px-6 lg:px-8">
                         <div className="px-4 py-6 sm:px-0">
                             <div className="bg-white p-8 rounded-lg shadow-md text-center">
-                                <h2 className="text-2xl font-bold text-gray-800">Welcome to the PreVue Guest Preview</h2>
+                                <h2 className="text-2xl font-bold text-gray-800">Welcome to the ReVue Guest Preview</h2>
                                 <p className="mt-3 text-gray-600 max-w-2xl mx-auto">
                                     Try the core workflow with PubMed. As a guest you can generate concepts once,
                                     generate keywords once, build a PubMed query, and run one live PubMed search.

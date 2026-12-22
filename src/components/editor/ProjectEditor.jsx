@@ -501,7 +501,7 @@ function ProjectEditor({ project, onBackToDashboard, onRequireLogin, onRequireSi
         const query = generateSingleQuery(dbKey, enabledControlledVocabTypes);
         setQueries(prev => ({ ...prev, [dbKey]: query }));
         if (isManualOnly(dbKey)) {
-            // PreVue can't count these databases; the researcher enters the count by hand
+            // ReVue can't count these databases; the researcher enters the count by hand
             setSearchCounts(prev => ({ ...prev, [dbKey]: { count: 'N/A', loading: false } }));
             return;
         }
@@ -557,7 +557,7 @@ function ProjectEditor({ project, onBackToDashboard, onRequireLogin, onRequireSi
         // Embase and Google Scholar have no live search; their counts are entered by hand
         const hasLiveDatabase = Object.keys(selectedDBs).some(dbKey => selectedDBs[dbKey] && !isManualOnly(dbKey));
         if (!hasLiveDatabase) {
-            toast.error('Select at least one database PreVue can search: PubMed, Scopus, CORE or Semantic Scholar.');
+            toast.error('Select at least one database ReVue can search: PubMed, Scopus, CORE or Semantic Scholar.');
             return;
         }
 

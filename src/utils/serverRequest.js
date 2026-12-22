@@ -1,4 +1,4 @@
-// The shared request to PreVue's server functions.
+// The shared request to ReVue's server functions.
 
 // Refusals that trying again straight away can't fix
 const FINAL_CODES = new Set([

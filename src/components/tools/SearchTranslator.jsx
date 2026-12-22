@@ -59,7 +59,7 @@ function aiErrorMessage(error) {
     if (error instanceof QuestionSearchError) return error.message;
     const message = error && typeof error.message === 'string' ? error.message : '';
     if (!message || /^The server replied with an error|Failed to fetch|NetworkError|Load failed|unexpected response/i.test(message)) {
-        return "PreVue couldn't reach its AI service. Please try again in a minute, or paste a search instead.";
+        return "ReVue couldn't reach its AI service. Please try again in a minute, or paste a search instead.";
     }
     return message.length > 200 ? `${message.slice(0, 200)}…` : message;
 }
@@ -207,7 +207,7 @@ function TranslationCard({ result, edit, onEdit, onReset }) {
                             </li>
                         ))}
                     </ul>
-                    {edit && <p className="mt-1 text-xs text-gray-500">These checks are for PreVue's translation, before your edits.</p>}
+                    {edit && <p className="mt-1 text-xs text-gray-500">These checks are for ReVue's translation, before your edits.</p>}
                 </>
             )}
         </li>
@@ -216,7 +216,7 @@ function TranslationCard({ result, edit, onEdit, onReset }) {
 
 // The Search Translator: paste a search from any database (or write a research question)
 // and get it written for each database. Pasted searches are translated in the browser and
-// aren't sent anywhere; a research question is sent to PreVue's AI service (signed-in users only).
+// aren't sent anywhere; a research question is sent to ReVue's AI service (signed-in users only).
 const SearchTranslator = ({
     initialQuery = '',
     titleId = 'search-translator-title',
@@ -312,7 +312,7 @@ const SearchTranslator = ({
         <section aria-labelledby={titleId} data-testid="search-translator">
             <Title id={titleId} className="text-2xl font-bold text-gray-900">Search Translator</Title>
             <p className="mt-2 max-w-3xl text-gray-600">
-                Paste a search from any database, or write a research question, and PreVue writes it for each database below.
+                Paste a search from any database, or write a research question, and ReVue writes it for each database below.
                 Only the syntax changes, so check the highlighted parts, especially subject headings, which each database names differently.
             </p>
 
@@ -387,8 +387,8 @@ const SearchTranslator = ({
                         {canUseAi ? (
                             <>
                                 <p className="mt-1">
-                                    PreVue can draft a search from it with AI ({QUESTION_AI_REQUESTS} AI requests), then translate it for every database.
-                                    Your question is sent to PreVue's AI service.
+                                    ReVue can draft a search from it with AI ({QUESTION_AI_REQUESTS} AI requests), then translate it for every database.
+                                    Your question is sent to ReVue's AI service.
                                 </p>
                                 <button
                                     type="button"
@@ -402,7 +402,7 @@ const SearchTranslator = ({
                         ) : (
                             <>
                                 <p className="mt-1">
-                                    Turning a question into searches uses AI, so it needs a free PreVue account. You can still paste a search from any database.
+                                    Turning a question into searches uses AI, so it needs a free ReVue account. You can still paste a search from any database.
                                 </p>
                                 {onRequireLogin && (
                                     <button
@@ -423,7 +423,7 @@ const SearchTranslator = ({
                 {mode !== QUESTION && ai.status === 'done' && ai.question && (
                     <div className="mt-4 flex flex-wrap items-center gap-2 rounded-md border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900" data-testid="question-draft-note">
                         <span>
-                            PreVue drafted this PubMed search from your question
+                            ReVue drafted this PubMed search from your question
                             {ai.concepts.length > 0 ? ` (concepts: ${ai.concepts.join(', ')})` : ''}. Edit it above if you need to.
                         </span>
                         <button type="button" onClick={backToQuestion} className="font-semibold underline hover:no-underline">
@@ -433,7 +433,7 @@ const SearchTranslator = ({
                 )}
                 {outcome.error && (
                     <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert" data-testid="translator-error">
-                        <p className="font-semibold">PreVue can't read this search yet.</p>
+                        <p className="font-semibold">ReVue can't read this search yet.</p>
                         <p className="mt-1">{outcome.error.message}</p>
                         {errorSnippet(translated, outcome.error.position) && (
                             <p className="mt-1">
