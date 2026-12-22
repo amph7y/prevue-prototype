@@ -192,8 +192,12 @@ test('the list of allowed websites', () => {
 
 // ---------- The real functions, with stand-ins for everything outside ----------
 
+// Settings each function was deployed with, by function
+const deployedOptions = new Map();
+
 function loadFunctions(state, calls) {
   const load = Module._load;
+  const onRequest = (a, b) => { if (b) deployedOptions.set(b, a); return b || a; };
   const admin = { apps: [1], firestore: () => state.db, auth: () => auth };
   const outside = async (url) => {
     calls.push(url);
@@ -204,8 +208,8 @@ function loadFunctions(state, calls) {
     if (name === 'firebase-admin') return admin;
     if (name === 'firebase-admin/firestore') return { FieldValue: {} };
     if (name === 'node-fetch') return outside;
-    if (name === 'firebase-functions') return { setGlobalOptions() {}, https: { onRequest: (a, b) => b || a } };
-    if (name === 'firebase-functions/https') return { onRequest: (a, b) => b || a };
+    if (name === 'firebase-functions') return { setGlobalOptions() {}, https: { onRequest } };
+    if (name === 'firebase-functions/https') return { onRequest };
     if (name === 'firebase-functions/logger') return { info() {}, warn() {}, error() {} };
     return load.call(this, name, ...rest);
   };
@@ -318,4 +322,15 @@ test('functions: a database failure refuses the request', async () => {
   state.broken = true;
   for (const name of Object.keys(BODIES)) assert.ok((await call(fns[name], 'premium', BODIES[name])).status >= 500, name);
   assert.equal(calls.length, 0);
+});
+
+test('functions: each AI copy serves several requests, with few copies', () => {
+  const fns = loadFunctions(fakeDb(USERS), []);
+  for (const name of ['callGeminiApi', 'callFanarApi']) {
+    const options = deployedOptions.get(fns[name]);
+    assert.equal(options.maxInstances, 3, name);
+    assert.ok(options.concurrency > 1, name);
+    assert.ok(options.cpu >= 1, `${name}: more than one request at a time needs a whole CPU`);
+  }
+  assert.equal(deployedOptions.get(fns.callFanarApi).timeoutSeconds, 120);
 });

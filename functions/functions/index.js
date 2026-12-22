@@ -33,6 +33,7 @@ const {
   mergeKeywordResults,
 } = require('./conceptTasks');
 const { HttpError, createAccess, readAllowedOrigins } = require('./access');
+const { createTimedFetch } = require('./timedFetch');
 
 // Only PreVue's own websites may call the functions from a browser (the list is in access.js;
 // ALLOWED_ORIGINS replaces it). This is an extra layer: the sign-in checks are the protection.
@@ -114,11 +115,19 @@ const db = admin.firestore();
 // Sign-in, plan and usage checks for the AI and search functions
 const access = createAccess({ db, auth: admin.auth() });
 
-// Few copies of the AI functions, because each call costs money
-const AI_MAX_INSTANCES = 3;
+// Settings for the AI functions. Few copies, because each call costs money. Each copy
+// serves several requests at once: they spend their time waiting for the AI, and with
+// one request per copy, three slow replies were enough to stop the function answering.
+// Serving more than one request at a time needs a whole CPU.
+const AI_FUNCTION_OPTIONS = Object.freeze({ maxInstances: 3, concurrency: 10, cpu: 1 });
+
+// How long to wait for one AI reply. Each is shorter than its function's own limit.
+const timedFetch = createTimedFetch(fetch);
+const GEMINI_TIMEOUT_MS = 45000; // the Gemini function has the default 60 seconds
+const FANAR_TIMEOUT_MS = 50000; // a keyword group and its retry fit in the Fanar function's 2 minutes
 
 exports.callGeminiApi = functions.https.onRequest({
-  secrets: ["GEMINI_API_KEY"], maxInstances: AI_MAX_INSTANCES
+  ...AI_FUNCTION_OPTIONS, secrets: ["GEMINI_API_KEY"]
 }, (req, res) => {
   return cors(req, res, async () => {
     if (!allowMethod(req, res, 'POST')) return;
@@ -140,20 +149,19 @@ exports.callGeminiApi = functions.https.onRequest({
         }
       };
 
-      const response = await fetch(apiUrl, {
+      const result = await timedFetch(apiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'x-goog-api-key': process.env.GEMINI_API_KEY
         },
         body: JSON.stringify(payload)
+      }, { timeoutMs: GEMINI_TIMEOUT_MS, service: 'The AI service' }, async (response) => {
+        if (!response.ok) {
+          throw upstreamError('The AI service', response.status, await readErrorBody(response));
+        }
+        return response.json();
       });
-
-      if (!response.ok) {
-        throw upstreamError('The AI service', response.status, await readErrorBody(response));
-      }
-
-      const result = await response.json();
       const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
 
       let parsedResult;
@@ -677,7 +685,7 @@ const FANAR_DEFAULT_MODEL = "Fanar-C-2-27B";
 
 // Sends instructions to Fanar and returns only the reply text
 const askFanar = async (prompt, { maxTokens }) => {
-  const response = await fetch("https://api.fanar.qa/v1/chat/completions", {
+  const data = await timedFetch("https://api.fanar.qa/v1/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -689,13 +697,12 @@ const askFanar = async (prompt, { maxTokens }) => {
       temperature: 0.3,
       max_tokens: maxTokens,
     }),
+  }, { timeoutMs: FANAR_TIMEOUT_MS, service: "The AI service" }, async (response) => {
+    if (!response.ok) {
+      throw upstreamError("The AI service", response.status, await readErrorBody(response));
+    }
+    return response.json().catch(() => ({}));
   });
-
-  if (!response.ok) {
-    throw upstreamError("The AI service", response.status, await readErrorBody(response));
-  }
-
-  const data = await response.json().catch(() => ({}));
   return data?.choices?.[0]?.message?.content ?? "";
 };
 
@@ -734,7 +741,7 @@ const runKeywordGroup = async (group, startedAt, countRetry) => {
 
 exports.callFanarApi = functions.https.onRequest(
   // Keyword replies can be long, so allow up to 2 minutes
-  { secrets: ["FANAR_API_KEY"], timeoutSeconds: 120, maxInstances: AI_MAX_INSTANCES },
+  { ...AI_FUNCTION_OPTIONS, secrets: ["FANAR_API_KEY"], timeoutSeconds: 120 },
   (req, res) => {
     return cors(req, res, async () => {
       if (!allowMethod(req, res, 'POST')) return;
