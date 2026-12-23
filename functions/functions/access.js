@@ -14,6 +14,7 @@
  */
 
 const crypto = require('crypto');
+const { ENTITLEMENTS, premiumStatus } = require('./entitlements');
 
 class HttpError extends Error {
   constructor(status, message, code, retryAfterSeconds) {
@@ -95,6 +96,28 @@ function createAccess({ db, auth, now = () => new Date(), random = Math.random }
     return key;
   };
 
+  // The signed-in user's token, or an error. A bad token is refused, never treated as a guest.
+  const verifyCaller = async (header) => {
+    const match = /^Bearer (\S+)$/.exec(header);
+    let token = null;
+    if (match) token = await auth.verifyIdToken(match[1]).catch(() => null);
+    if (!token) {
+      throw new HttpError(401, 'Your session is invalid or has expired. Please sign in again.', 'session_expired');
+    }
+    return token;
+  };
+
+  // The profile, the plan and when premium ends. If either record can't be read, this fails.
+  const readPlan = async (uid) => {
+    const [profileSnap, entitlementSnap] = await Promise.all([
+      db.collection('users').doc(uid).get(),
+      db.collection(ENTITLEMENTS).doc(uid).get(),
+    ]);
+    const profile = profileSnap.exists ? profileSnap.data() : {};
+    const entitlement = entitlementSnap.exists ? entitlementSnap.data() : {};
+    return { profile, status: premiumStatus(profile, entitlement, now()) };
+  };
+
   const authorize = async (req, serviceName) => {
     const service = SERVICES[serviceName];
     if (!service) throw new Error(`Unknown service: ${serviceName}`);
@@ -107,22 +130,15 @@ function createAccess({ db, auth, now = () => new Date(), random = Math.random }
       return { service: serviceName, kind: service.kind, plan: 'guest', id: `guest_${id}` };
     }
 
-    // A bad token is refused. It is never treated as a guest.
-    const match = /^Bearer (\S+)$/.exec(header);
-    let token = null;
-    if (match) token = await auth.verifyIdToken(match[1]).catch(() => null);
-    if (!token) {
-      throw new HttpError(401, 'Your session is invalid or has expired. Please sign in again.', 'session_expired');
-    }
+    const token = await verifyCaller(header);
     if (token.email_verified !== true) {
       throw new HttpError(403, 'Please verify your email address first.', 'email_not_verified');
     }
-    const snap = await db.collection('users').doc(token.uid).get();
-    const profile = snap.exists ? snap.data() : {};
+    const { profile, status } = await readPlan(token.uid);
     if (profile.isActive === false) {
       throw new HttpError(403, 'This account is not active. Please contact the administrator.', 'account_inactive');
     }
-    const plan = profile.role === 'admin' || profile.accessLevel === 'premium' ? 'premium' : 'free';
+    const plan = status.plan;
     if (!service.plans.includes(plan)) {
       throw new HttpError(403, 'This feature is part of the premium plan.', 'plan_required');
     }
@@ -168,10 +184,25 @@ function createAccess({ db, auth, now = () => new Date(), random = Math.random }
       });
       if (counted) return;
     }
-    throw new HttpError(429, 'PreVue has reached its daily limit. Please try again tomorrow.', 'shared_limit');
+    throw new HttpError(429, 'ReVue has reached its daily limit. Please try again tomorrow.', 'shared_limit');
   };
 
-  return { authorize, consume };
+  // For the website: the signed-in user's plan and when premium ends. Not counted.
+  const planFor = async (req) => {
+    if (!req.headers.authorization) throw new HttpError(401, SIGN_IN_MESSAGE, 'sign_in_required');
+    const token = await verifyCaller(req.headers.authorization);
+    const { status } = await readPlan(token.uid);
+    const iso = (date) => (date ? date.toISOString() : null);
+    return {
+      plan: status.plan,
+      source: status.source,
+      premiumUntil: iso(status.until),
+      promoUntil: iso(status.promoUntil),
+      subscriptionUntil: iso(status.subscriptionUntil),
+    };
+  };
+
+  return { authorize, consume, planFor };
 }
 
 // Websites whose pages may call the functions from a browser

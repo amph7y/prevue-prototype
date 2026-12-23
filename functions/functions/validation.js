@@ -6,7 +6,7 @@
  * Each check throws a ValidationError. Its message is safe to show to users,
  * and the function handlers turn it into a 400 response.
  *
- * The limits are set above what the PreVue app itself sends today, so normal
+ * The limits are set above what the ReVue app itself sends today, so normal
  * use is not affected. They block oversized or malformed requests.
  */
 

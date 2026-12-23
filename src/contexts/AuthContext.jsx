@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { 
     signInWithPopup, 
     GoogleAuthProvider, 
@@ -13,6 +13,7 @@ import { auth, db } from '../config/firebase.js';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { handleError } from '../utils/utils.js';
+import { getMyPlan } from '../api/planApi.js';
 import logger from '../utils/logger.js';
 
 const AuthContext = createContext();
@@ -29,6 +30,30 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [userProfile, setUserProfile] = useState(null);
     const [loading, setLoading] = useState(true);
+    // From the server: { plan, source, premiumUntil, promoUntil, subscriptionUntil }
+    const [planStatus, setPlanStatus] = useState(null);
+
+    // Promo and paid premium are known only to the server. A failed lookup keeps what
+    // the profile says (admin-granted premium), and the server still checks every request.
+    const refreshPlan = useCallback(async () => {
+        if (!auth?.currentUser) {
+            setPlanStatus(null);
+            return null;
+        }
+        try {
+            const status = await getMyPlan();
+            setPlanStatus(status);
+            return status;
+        } catch (error) {
+            console.warn('Could not load the plan:', error);
+            return null;
+        }
+    }, []);
+
+    useEffect(() => {
+        if (user) refreshPlan();
+        else setPlanStatus(null);
+    }, [user, refreshPlan]);
 
     useEffect(() => {
         if (!auth) {
@@ -318,6 +343,9 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    // The server's answer when known; until then, admin-granted premium from the profile
+    const isPremium = planStatus ? planStatus.plan === 'premium' : userProfile?.accessLevel === 'premium';
+
     const value = {
         user,
         userProfile,
@@ -332,9 +360,13 @@ export const AuthProvider = ({ children }) => {
         userName: user?.displayName || null,
         userPhoto: user?.photoURL || null,
         userRole: userProfile?.role || 'user',
-        userAccessLevel: userProfile?.accessLevel || 'free',
+        userAccessLevel: isPremium ? 'premium' : 'free',
         isAdmin: userProfile?.role === 'admin',
-        isPremium: userProfile?.accessLevel === 'premium'
+        isPremium,
+        // Set when premium has an end date (promo code or subscription); null otherwise
+        premiumUntil: planStatus?.premiumUntil ? new Date(planStatus.premiumUntil) : null,
+        premiumSource: planStatus?.source || (isPremium ? 'admin' : null),
+        refreshPlan
     };
 
     return (

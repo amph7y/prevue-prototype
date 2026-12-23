@@ -35,7 +35,7 @@ const {
 const { HttpError, createAccess, readAllowedOrigins } = require('./access');
 const { createTimedFetch } = require('./timedFetch');
 
-// Only PreVue's own websites may call the functions from a browser (the list is in access.js;
+// Only ReVue's own websites may call the functions from a browser (the list is in access.js;
 // ALLOWED_ORIGINS replaces it). This is an extra layer: the sign-in checks are the protection.
 const cors = require('cors')({ origin: readAllowedOrigins(process.env.ALLOWED_ORIGINS) });
 
@@ -488,10 +488,10 @@ exports.createUser = functions.https.onRequest({
           await mailTransporter.sendMail({
             from: fromAddress,
             to: email,
-            subject: 'Verify your PreVue account',
+            subject: 'Verify your ReVue account',
             html: `
               <div style="font-family: Arial, sans-serif; line-height: 1.6;">
-                <h2>Welcome to PreVue</h2>
+                <h2>Welcome to ReVue</h2>
                 <p>Hello${displayName ? ' ' + escapeHtml(displayName) : ''},</p>
                 <p>An administrator created an account for you. Please verify your email to activate your account:</p>
                 <p><a href="${verificationLink}" style="display:inline-block;padding:10px 16px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px">Verify Email</a></p>
@@ -675,6 +675,19 @@ exports.backfillUsersSchema = functions.https.onRequest((req, res) => {
 });
 
 // Health check function
+// The signed-in user's plan and when premium ends, for the website to show.
+// The real checks happen in each function through access.authorize().
+exports.getMyPlan = functions.https.onRequest((req, res) => {
+  return cors(req, res, async () => {
+    if (!allowMethod(req, res, 'POST')) return;
+    try {
+      res.json(await access.planFor(req));
+    } catch (error) {
+      sendError(res, error, 'Plan lookup');
+    }
+  });
+});
+
 exports.healthCheck = functions.https.onRequest((req, res) => {
   return cors(req, res, () => {
     res.json({ status: 'OK', message: 'Firebase Functions are running' });

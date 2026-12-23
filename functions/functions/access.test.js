@@ -184,6 +184,33 @@ test('counters carry an expiry date', async () => {
   for (const [key, value] of state.store) if (key.startsWith('usage_counters/')) assert.ok(value.expireAt instanceof Date, key);
 });
 
+test('promo premium opens premium features until its end date, then closes them', async () => {
+  const { state, clock, access } = setup();
+  state.store.set('entitlements/free', { promoUntil: new Date('2026-01-03T00:00:00Z') });
+  assert.equal((await access.authorize(request('free'), 'gemini')).plan, 'premium');
+  clock.date = new Date('2026-01-03T00:00:01Z');
+  await assert.rejects(access.authorize(request('free'), 'gemini'), { code: 'plan_required' });
+  assert.equal((await access.authorize(request('free'), 'pubmed')).plan, 'free');
+});
+
+test('the plan lookup tells the website when premium ends', async () => {
+  const { state, access } = setup();
+  state.store.set('entitlements/free', { promoUntil: new Date('2026-03-01T00:00:00Z') });
+  assert.deepEqual(await access.planFor(request('free')), {
+    plan: 'premium', source: 'promo', premiumUntil: '2026-03-01T00:00:00.000Z', promoUntil: '2026-03-01T00:00:00.000Z', subscriptionUntil: null,
+  });
+  assert.equal((await access.planFor(request('premium'))).source, 'admin');
+  assert.equal((await access.planFor(request('nodoc'))).plan, 'free');
+  await assert.rejects(access.planFor(request(null)), { code: 'sign_in_required' });
+  await assert.rejects(access.planFor(request('wrongtoken')), { code: 'session_expired' });
+});
+
+test('a user cannot be given premium if their entitlements cannot be read', async () => {
+  const { state, access } = setup();
+  state.broken = true;
+  await assert.rejects(access.authorize(request('premium'), 'gemini'));
+});
+
 test('the list of allowed websites', () => {
   assert.deepEqual(readAllowedOrigins(undefined), DEFAULT_ORIGINS);
   assert.deepEqual(readAllowedOrigins(' , '), DEFAULT_ORIGINS);
