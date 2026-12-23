@@ -38,18 +38,20 @@ const SERVICES = Object.freeze({
   elsevier: { kind: 'search', plans: ['free', 'premium'] },
   core: { kind: 'search', plans: ['free', 'premium'] },
   semanticScholar: { kind: 'search', plans: ['free', 'premium'] },
+  // Redeeming a promo code: counted so codes can't be guessed by trying many
+  promo: { kind: 'redeem', plans: ['free', 'premium'] },
 });
 
 const LIMITS = Object.freeze({
-  guest: { ai: { day: 10, minute: 6 }, search: { day: 60, minute: 20 } },
-  free: { ai: { day: 30, minute: 12 }, search: { day: 1000, minute: 240 } },
-  premium: { ai: { day: 150, minute: 20 }, search: { day: 10000, minute: 400 } },
+  guest: { ai: { day: 10, minute: 6 }, search: { day: 60, minute: 20 }, redeem: { day: 0, minute: 0 } },
+  free: { ai: { day: 30, minute: 12 }, search: { day: 1000, minute: 240 }, redeem: { day: 10, minute: 5 } },
+  premium: { ai: { day: 150, minute: 20 }, search: { day: 10000, minute: 400 }, redeem: { day: 10, minute: 5 } },
 });
 
 // Everyone together, per day. Guests have their own share, so they can't block signed-in users.
 const SHARED_LIMITS = Object.freeze({
-  guests: { ai: 300, search: 5000 },
-  members: { ai: 1700, search: 45000 },
+  guests: { ai: 300, search: 5000, redeem: 0 },
+  members: { ai: 1700, search: 45000, redeem: 20000 },
 });
 // The shared counts are spread over several documents, because Firestore slows down
 // when one document is changed many times a second
@@ -142,7 +144,7 @@ function createAccess({ db, auth, now = () => new Date(), random = Math.random }
     if (!service.plans.includes(plan)) {
       throw new HttpError(403, 'This feature is part of the premium plan.', 'plan_required');
     }
-    return { service: serviceName, kind: service.kind, plan, id: `user_${token.uid}` };
+    return { service: serviceName, kind: service.kind, plan, id: `user_${token.uid}`, uid: token.uid, email: token.email || null };
   };
 
   // Counts `units` requests. Refused requests are not counted.

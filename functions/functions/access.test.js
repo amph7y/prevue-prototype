@@ -72,14 +72,14 @@ test('who may use what', async () => {
   const { access } = setup();
   const allowed = {
     guest: ['fanar', 'pubmed'],
-    free: ['fanar', 'pubmed', 'elsevier', 'core', 'semanticScholar'],
-    nodoc: ['fanar', 'pubmed', 'elsevier', 'core', 'semanticScholar'],
-    premium: ['gemini', 'fanar', 'pubmed', 'elsevier', 'core', 'semanticScholar'],
-    admin: ['gemini', 'fanar', 'pubmed', 'elsevier', 'core', 'semanticScholar'],
+    free: ['fanar', 'pubmed', 'elsevier', 'core', 'semanticScholar', 'promo'],
+    nodoc: ['fanar', 'pubmed', 'elsevier', 'core', 'semanticScholar', 'promo'],
+    premium: ['gemini', 'fanar', 'pubmed', 'elsevier', 'core', 'semanticScholar', 'promo'],
+    admin: ['gemini', 'fanar', 'pubmed', 'elsevier', 'core', 'semanticScholar', 'promo'],
     unverified: [], anonymous: [], inactive: [], wrongtoken: [],
   };
   for (const [who, services] of Object.entries(allowed)) {
-    for (const service of ['gemini', 'fanar', 'pubmed', 'elsevier', 'core', 'semanticScholar']) {
+    for (const service of ['gemini', 'fanar', 'pubmed', 'elsevier', 'core', 'semanticScholar', 'promo']) {
       const result = await access.authorize(request(who === 'guest' ? null : who), service).then(() => true, () => false);
       assert.equal(result, services.includes(service), `${who} ${service}`);
     }

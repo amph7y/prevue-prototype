@@ -33,6 +33,7 @@ const {
   mergeKeywordResults,
 } = require('./conceptTasks');
 const { HttpError, createAccess, readAllowedOrigins } = require('./access');
+const { createPromoService } = require('./promoCodes');
 const { createTimedFetch } = require('./timedFetch');
 
 // Only ReVue's own websites may call the functions from a browser (the list is in access.js;
@@ -114,6 +115,7 @@ const db = admin.firestore();
 
 // Sign-in, plan and usage checks for the AI and search functions
 const access = createAccess({ db, auth: admin.auth() });
+const promo = createPromoService({ db });
 
 // Settings for the AI functions. Few copies, because each call costs money. Each copy
 // serves several requests at once: they spend their time waiting for the AI, and with
@@ -684,6 +686,61 @@ exports.getMyPlan = functions.https.onRequest((req, res) => {
       res.json(await access.planFor(req));
     } catch (error) {
       sendError(res, error, 'Plan lookup');
+    }
+  });
+});
+
+// ---------- Promo codes (see promoCodes.js) ----------
+
+// A signed-in user redeems a code. Every try is counted, so codes can't be guessed.
+exports.redeemPromoCode = functions.https.onRequest((req, res) => {
+  return cors(req, res, async () => {
+    if (!allowMethod(req, res, 'POST')) return;
+    try {
+      const caller = await access.authorize(req, 'promo');
+      await access.consume(caller);
+      res.json(await promo.redeem(caller, req.body));
+    } catch (error) {
+      sendError(res, error, 'Redeem promo code');
+    }
+  });
+});
+
+// Admin: create one shared code, or one single-use code per email
+exports.createPromoCodes = functions.https.onRequest((req, res) => {
+  return cors(req, res, async () => {
+    if (!allowMethod(req, res, 'POST')) return;
+    try {
+      const adminUser = await verifyAdminAccess(req);
+      res.json(await promo.createCodes(adminUser, req.body));
+    } catch (error) {
+      sendError(res, error, 'Create promo codes');
+    }
+  });
+});
+
+// Admin: every code with its uses and who redeemed it
+exports.listPromoCodes = functions.https.onRequest((req, res) => {
+  return cors(req, res, async () => {
+    if (!allowMethod(req, res, 'POST')) return;
+    try {
+      await verifyAdminAccess(req);
+      res.json(await promo.listCodes());
+    } catch (error) {
+      sendError(res, error, 'List promo codes');
+    }
+  });
+});
+
+// Admin: switch a code on or off, or change its cap or redeem-by date
+exports.updatePromoCode = functions.https.onRequest((req, res) => {
+  return cors(req, res, async () => {
+    if (!allowMethod(req, res, 'POST')) return;
+    try {
+      await verifyAdminAccess(req);
+      res.json(await promo.updateCode(req.body));
+    } catch (error) {
+      sendError(res, error, 'Update promo code');
     }
   });
 });
