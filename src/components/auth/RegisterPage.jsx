@@ -175,8 +175,8 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
                                 maxLength={40}
                                 autoComplete="off"
                                 spellCheck={false}
-                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-main focus:ring-main p-3 font-mono uppercase"
-                                placeholder="WEBSUMMIT27"
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-main focus:ring-main p-3 font-mono uppercase placeholder:normal-case placeholder:font-sans"
+                                placeholder="Enter your code"
                             />
                             <p className="mt-1 text-xs text-gray-500">Applied when you first sign in after verifying your email.</p>
                             {promoError && <p className="mt-1 text-sm text-red-600">{promoError}</p>}

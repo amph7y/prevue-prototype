@@ -80,18 +80,13 @@ function CreatePromoForm({ onCreated }) {
                     ))}
                 </div>
             </div>
-            <p className="text-sm text-gray-600">
-                {type === 'shared'
-                    ? 'One code for many people, such as WEBSUMMIT27. Each account can use it once, up to the use cap.'
-                    : 'One code per email. Each code works only for the account with that email, and only once.'}
-            </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {type === 'shared' ? (
                     <>
                         <label className="block text-sm font-medium text-gray-700">
                             Code name <span className="font-normal text-gray-500">(leave blank to generate one)</span>
-                            <input className={`${inputClass} uppercase`} value={code} onChange={(e) => setCode(e.target.value)} placeholder="WEBSUMMIT27" maxLength={32} />
+                            <input className={`${inputClass} uppercase placeholder:normal-case`} value={code} onChange={(e) => setCode(e.target.value)} placeholder="e.g. WELCOME60" maxLength={32} />
                         </label>
                         <label className="block text-sm font-medium text-gray-700">
                             Use cap
@@ -123,7 +118,7 @@ function CreatePromoForm({ onCreated }) {
                 </label>
                 <label className="block text-sm font-medium text-gray-700 md:col-span-2">
                     Note <span className="font-normal text-gray-500">(only admins see it)</span>
-                    <input className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="Web Summit booth, day 1" />
+                    <input className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="e.g. Partner campaign, March" />
                 </label>
             </div>
 

@@ -52,9 +52,9 @@ export default function RedeemPromoModal({ onClose }) {
                 <div>
                     <label htmlFor="promo-code" className="sr-only">Promo code</label>
                     <input id="promo-code" ref={inputRef} value={code} onChange={(e) => { setCode(e.target.value); setError(''); }}
-                        placeholder="WEBSUMMIT27" maxLength={40} autoComplete="off" spellCheck={false}
+                        placeholder="Enter your code" maxLength={40} autoComplete="off" spellCheck={false}
                         aria-invalid={!!error} aria-describedby={error ? 'promo-error' : undefined}
-                        className="block w-full rounded-md border border-gray-300 px-3 py-2 font-mono uppercase tracking-wide focus:border-main focus:outline-none focus:ring-1 focus:ring-main" />
+                        className="block w-full rounded-md border border-gray-300 px-3 py-2 font-mono uppercase tracking-wide placeholder:normal-case placeholder:font-sans placeholder:tracking-normal focus:border-main focus:outline-none focus:ring-1 focus:ring-main" />
                     {error && <p id="promo-error" className="mt-2 text-sm text-red-600">{error}</p>}
                 </div>
                 <div className="flex justify-end gap-2">
