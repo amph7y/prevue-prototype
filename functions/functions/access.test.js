@@ -86,6 +86,17 @@ test('who may use what', async () => {
   }
 });
 
+test('everyone may join the waitlist, and guests are counted per visitor', async () => {
+  const { access } = setup();
+  for (const who of [null, 'free', 'premium', 'admin']) {
+    const caller = await access.authorize(request(who), 'waitlist');
+    assert.equal(caller.kind, 'waitlist');
+  }
+  const guest = await access.authorize(request(null), 'waitlist');
+  for (let i = 0; i < 3; i += 1) await access.consume(guest);
+  await assert.rejects(access.consume(guest), { status: 429, code: 'minute_limit' });
+});
+
 test('a bad token is refused, never treated as a guest', async () => {
   const { access } = setup();
   for (const authorization of ['Bearer nope', 'Bearer ', 'Basic abc', 'free']) {

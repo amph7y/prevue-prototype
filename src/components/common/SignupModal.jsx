@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { getCountries, getCountryCallingCode, isValidPhoneNumber } from 'libphonenumber-js';
 import useDialog from '../../hooks/useDialog.js';
+import { joinWaitlist, waitlistErrorMessage } from '../../api/waitlistApi.js';
 
 // Helper function to get a list of all country codes and labels
 const getCountryCodeList = () => {
@@ -26,7 +27,9 @@ function SignupModal({ onClose }) {
     email: '',
     countryIsoCode: defaultIsoCode, 
     phone: '',
-    notify: true
+    notify: true,
+    // Hidden from people; bots that fill it in are ignored by the server
+    website: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -84,27 +87,21 @@ function SignupModal({ onClose }) {
     const callingCode = selectedCountry ? selectedCountry.code : '';
 
     try {
-      const raw = localStorage.getItem('joinListSignups') || '[]';
-      const list = JSON.parse(raw);
-      const record = {
+      await joinWaitlist({
         name: form.name.trim(),
         email: form.email.trim(),
-        phone: `${callingCode} ${form.phone.trim()}`,
+        phone: `${callingCode} ${form.phone.trim()}`.trim(),
         notify: !!form.notify,
-        submittedAt: new Date().toISOString()
-      };
-      
-      list.push(record);
-      localStorage.setItem('joinListSignups', JSON.stringify(list));
-      
+        website: form.website,
+      });
+
       setSuccess('Thanks! You have been added to the list.');
       setTimeout(() => {
         setSuccess('');
         onClose && onClose();
       }, 1200);
     } catch (e) {
-      console.error('Failed to save signup', e);
-      setError('Something went wrong. Please try again.');
+      setError(waitlistErrorMessage(e));
     } finally {
       setIsSubmitting(false);
     }
@@ -186,6 +183,12 @@ function SignupModal({ onClose }) {
                 placeholder={`e.g. ${form.countryIsoCode === 'QA' ? '55551234' : ''}`}
               />
             </div>
+          </div>
+
+          {/* Spam trap: invisible to people, often filled in by bots */}
+          <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+            <label htmlFor="waitlist-website">Website</label>
+            <input id="waitlist-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={handleChange} />
           </div>
 
           {/* Notify Checkbox */}

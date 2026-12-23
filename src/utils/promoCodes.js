@@ -20,7 +20,7 @@ export function codesAsLines(codes) {
     return codes.map((c) => (c.email ? `${c.email} – ${c.code}` : c.code)).join('\n');
 }
 
-const csvCell = (value) => {
+export const csvCell = (value) => {
     const text = value === null || value === undefined ? '' : String(value);
     // A leading = + - @ would run as a formula in Excel
     const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;

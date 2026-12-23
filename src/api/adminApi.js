@@ -76,6 +76,14 @@ export const adminApi = {
   },
 
   // Every promo code with its uses and who redeemed it
+  // Everyone who used "Join the list", newest first
+  listWaitlist: async () => {
+    return makeAuthenticatedRequest('listWaitlist', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
+
   listPromoCodes: async () => {
     return makeAuthenticatedRequest('listPromoCodes', {
       method: 'POST',

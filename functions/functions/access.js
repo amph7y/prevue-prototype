@@ -40,18 +40,20 @@ const SERVICES = Object.freeze({
   semanticScholar: { kind: 'search', plans: ['free', 'premium'] },
   // Redeeming a promo code: counted so codes can't be guessed by trying many
   promo: { kind: 'redeem', plans: ['free', 'premium'] },
+  // The landing page's "Join the list" form: open to everyone, counted so it can't be flooded
+  waitlist: { kind: 'waitlist', plans: ['guest', 'free', 'premium'] },
 });
 
 const LIMITS = Object.freeze({
-  guest: { ai: { day: 10, minute: 6 }, search: { day: 60, minute: 20 }, redeem: { day: 0, minute: 0 } },
-  free: { ai: { day: 30, minute: 12 }, search: { day: 1000, minute: 240 }, redeem: { day: 10, minute: 5 } },
-  premium: { ai: { day: 150, minute: 20 }, search: { day: 10000, minute: 400 }, redeem: { day: 10, minute: 5 } },
+  guest: { ai: { day: 10, minute: 6 }, search: { day: 60, minute: 20 }, redeem: { day: 0, minute: 0 }, waitlist: { day: 5, minute: 3 } },
+  free: { ai: { day: 30, minute: 12 }, search: { day: 1000, minute: 240 }, redeem: { day: 10, minute: 5 }, waitlist: { day: 5, minute: 3 } },
+  premium: { ai: { day: 150, minute: 20 }, search: { day: 10000, minute: 400 }, redeem: { day: 10, minute: 5 }, waitlist: { day: 5, minute: 3 } },
 });
 
 // Everyone together, per day. Guests have their own share, so they can't block signed-in users.
 const SHARED_LIMITS = Object.freeze({
-  guests: { ai: 300, search: 5000, redeem: 0 },
-  members: { ai: 1700, search: 45000, redeem: 20000 },
+  guests: { ai: 300, search: 5000, redeem: 0, waitlist: 3000 },
+  members: { ai: 1700, search: 45000, redeem: 20000, waitlist: 3000 },
 });
 // The shared counts are spread over several documents, because Firestore slows down
 // when one document is changed many times a second

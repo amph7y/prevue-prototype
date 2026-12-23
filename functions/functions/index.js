@@ -34,6 +34,7 @@ const {
 } = require('./conceptTasks');
 const { HttpError, createAccess, readAllowedOrigins } = require('./access');
 const { createPromoService } = require('./promoCodes');
+const { createWaitlistService } = require('./waitlist');
 const { createTimedFetch } = require('./timedFetch');
 
 // Only ReVue's own websites may call the functions from a browser (the list is in access.js;
@@ -116,6 +117,7 @@ const db = admin.firestore();
 // Sign-in, plan and usage checks for the AI and search functions
 const access = createAccess({ db, auth: admin.auth() });
 const promo = createPromoService({ db });
+const waitlist = createWaitlistService({ db });
 
 // Settings for the AI functions. Few copies, because each call costs money. Each copy
 // serves several requests at once: they spend their time waiting for the AI, and with
@@ -702,6 +704,33 @@ exports.redeemPromoCode = functions.https.onRequest((req, res) => {
       res.json(await promo.redeem(caller, req.body));
     } catch (error) {
       sendError(res, error, 'Redeem promo code');
+    }
+  });
+});
+
+// Landing page "Join the list": open to everyone, counted per visitor
+exports.joinWaitlist = functions.https.onRequest((req, res) => {
+  return cors(req, res, async () => {
+    if (!allowMethod(req, res, 'POST')) return;
+    try {
+      const caller = await access.authorize(req, 'waitlist');
+      await access.consume(caller);
+      res.json(await waitlist.join(req.body));
+    } catch (error) {
+      sendError(res, error, 'Join waitlist');
+    }
+  });
+});
+
+// Admin: everyone on the waitlist, newest first
+exports.listWaitlist = functions.https.onRequest((req, res) => {
+  return cors(req, res, async () => {
+    if (!allowMethod(req, res, 'POST')) return;
+    try {
+      await verifyAdminAccess(req);
+      res.json(await waitlist.list());
+    } catch (error) {
+      sendError(res, error, 'List waitlist');
     }
   });
 });
