@@ -71,7 +71,7 @@ const ManualCountField = ({ dbKey, dbName, query, entry, onSave }) => {
                     type="button"
                     onClick={save}
                     disabled={draft.trim() === savedText}
-                    className="rounded-md bg-main px-2.5 py-1 text-xs font-medium text-white hover:bg-main-dark disabled:bg-main/40"
+                    className="rounded-md bg-main px-2.5 py-1 text-xs font-medium text-ink hover:bg-main-dark disabled:bg-main/40"
                 >
                     {draft.trim() === '' && entry ? 'Remove' : 'Save'}
                 </button>
@@ -91,7 +91,7 @@ const ManualCountField = ({ dbKey, dbName, query, entry, onSave }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={handleOpen}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-main hover:underline"
+                    className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-main-ink hover:underline"
                     data-testid={`database-link-${dbKey}`}
                 >
                     Open in {dbName}

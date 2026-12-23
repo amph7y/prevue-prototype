@@ -515,7 +515,7 @@ const QueryRefinementModal = ({ modalData, onClose, onApplyChanges }) => {
                                     <button 
                                             onClick={handleRecalculateCount} 
                                             disabled={isCounting || !capabilities.canSeeLiveCounts} 
-                                            className="flex-1 inline-flex items-center justify-center rounded-md border border-transparent bg-main px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-main-dark disabled:bg-main/50 disabled:cursor-not-allowed transition-colors" 
+                                            className="flex-1 inline-flex items-center justify-center rounded-md border border-transparent bg-main px-4 py-2.5 text-sm font-medium text-ink shadow-sm hover:bg-main-dark disabled:bg-main/50 disabled:cursor-not-allowed transition-colors" 
                                             title={!capabilities.canSeeLiveCounts ? 'Upgrade to unlock live counts' : undefined}
                                         >
                                             {isCounting ? <Spinner /> : <ArrowPathIcon className="h-4 w-4 mr-2" />}
@@ -564,7 +564,7 @@ const QueryRefinementModal = ({ modalData, onClose, onApplyChanges }) => {
                     </button>
                     <button 
                         onClick={() => { onApplyChanges(newKeywords); onClose(); }} 
-                        className="inline-flex items-center rounded-md border border-transparent bg-main px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-main-dark transition-colors"
+                        className="inline-flex items-center rounded-md border border-transparent bg-main px-5 py-2.5 text-sm font-medium text-ink shadow-sm hover:bg-main-dark transition-colors"
                     >
                         Apply Changes & Close
                     </button>

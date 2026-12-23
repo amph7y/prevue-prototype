@@ -5,7 +5,7 @@ import { CONTACT_US_GOOGLE_FORM_CONFIG, RATE_LIMIT_CONFIG, validateContactForm }
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import SignupModal from '../../components/common/SignupModal.jsx';
 
-function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
+function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator, onLogin }) {
   const [contactForm, setContactForm] = useState({ name: '', email: '', phone: '', message: '' });
   const [contactUsFeedbackMessage, setContactUsFeedbackMessage] = useState({ state: 'none', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -405,7 +405,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
             {isAuthenticated && isAdmin && (
               <button
                 onClick={onGoToAdmin}
-                className="hidden sm:inline-flex items-center gap-x-2 rounded-md bg-main px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-main-dark"
+                className="hidden sm:inline-flex items-center gap-x-2 rounded-md bg-main px-4 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-main-dark"
               >
                 Admin Dashboard
               </button>
@@ -420,13 +420,19 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
             )}
             <button
               onClick={() => onGetStarted(true)}
-              className="hidden sm:inline-flex items-center gap-x-2 rounded-md bg-main px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-main-dark"
+              className="hidden sm:inline-flex items-center gap-x-2 rounded-md bg-main px-4 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-main-dark"
             >
               Try Beta Version
             </button>
           </div>
         }
         onGoToAdmin={onGoToAdmin}
+        onLogin={onLogin}
+        menuActions={[
+          { label: 'Try Beta Version', onClick: () => onGetStarted(true) },
+          ...(onOpenTranslator ? [{ label: 'Search Translator', onClick: onOpenTranslator }] : []),
+          ...(isAuthenticated && isAdmin && onGoToAdmin ? [{ label: 'Admin Dashboard', onClick: onGoToAdmin }] : []),
+        ]}
       />
 
       {/* Hero Section */}
@@ -445,7 +451,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
 
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-text-dark leading-tight">
                   Optimize Your Search Strategy{" "}
-                  <span className="text-main">Before You Screen.</span>
+                  <span className="text-teal-600">Before You Screen.</span>
                 </h1>
 
                 <p className="mt-6 text-lg sm:text-xl text-gray-700 leading-relaxed">
@@ -455,7 +461,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                 <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                   <button
                     onClick={() => onGetStarted(true)}
-                    className="rounded-xl bg-main px-8 py-4 text-base font-bold text-white shadow-xl hover:bg-main-dark transition-transform hover:scale-[1.02]"
+                    className="rounded-xl bg-main px-8 py-4 text-base font-bold text-ink shadow-xl hover:bg-main-dark transition-transform hover:scale-[1.02]"
                   >
                     Try Beta Version
                   </button>
@@ -498,7 +504,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                     <div className="flex items-center justify-between mb-6">
                       {[1, 2, 3].map(n => (
                         <div key={n} className="flex items-center flex-1">
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${demoStep >= n ? 'bg-main text-white' : 'bg-gray-200 text-gray-500'
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${demoStep >= n ? 'bg-main text-ink' : 'bg-gray-200 text-gray-500'
                             }`}>
                             {n}
                           </div>
@@ -556,7 +562,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
 
                             <button
                               onClick={() => setDemoStep(2)}
-                              className="w-full rounded-lg bg-main text-white py-3 font-bold hover:bg-main-dark"
+                              className="w-full rounded-lg bg-main text-ink py-3 font-bold hover:bg-main-dark"
                             >
                               Build Search Queries →
                             </button>
@@ -575,7 +581,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                           </div>
                           <div className="text-right">
                             <div className="text-[10px] text-gray-400 font-bold uppercase">Total Matches</div>
-                            <div className="text-xl font-extrabold text-main">{totalDemoCount.toLocaleString()}</div>
+                            <div className="text-xl font-extrabold text-main-ink">{totalDemoCount.toLocaleString()}</div>
                           </div>
                         </div>
 
@@ -614,7 +620,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                           </button>
                           <button
                             onClick={() => setDemoStep(3)}
-                            className="flex-1 px-4 py-3 rounded-lg bg-main text-white font-bold hover:bg-main-dark"
+                            className="flex-1 px-4 py-3 rounded-lg bg-main text-ink font-bold hover:bg-main-dark"
                           >
                             Run Live Search ⚡
                           </button>
@@ -707,7 +713,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Heading */}
             <div className="text-center mb-16">
-              <h2 className="text-main font-semibold tracking-wide uppercase text-sm mb-2">
+              <h2 className="text-main-ink font-semibold tracking-wide uppercase text-sm mb-2">
                 A Radically Simple Workflow
               </h2>
               <h3 className="text-3xl md:text-4xl font-bold text-slate-900">
@@ -730,7 +736,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                   }`}
               >
                 <div className="w-24 h-24 bg-teal-50 rounded-full flex items-center justify-center mx-auto mb-6 border-4 border-white shadow-lg">
-                  <span className="text-3xl font-bold text-main">1</span>
+                  <span className="text-3xl font-bold text-main-ink">1</span>
                 </div>
                 <h4 className="text-xl font-bold text-slate-900 mb-3">Define</h4>
                 <p className="text-slate-600 leading-relaxed text-sm">
@@ -749,7 +755,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                   }`}
               >
                 <div className="w-24 h-24 bg-teal-50 rounded-full flex items-center justify-center mx-auto mb-6 border-4 border-white shadow-lg">
-                  <span className="text-3xl font-bold text-main">2</span>
+                  <span className="text-3xl font-bold text-main-ink">2</span>
                 </div>
                 <h4 className="text-xl font-bold text-slate-900 mb-3">Refine</h4>
                 <p className="text-slate-600 leading-relaxed text-sm">
@@ -768,7 +774,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                   }`}
               >
                 <div className="w-24 h-24 bg-teal-50 rounded-full flex items-center justify-center mx-auto mb-6 border-4 border-white shadow-lg">
-                  <span className="text-3xl font-bold text-main">3</span>
+                  <span className="text-3xl font-bold text-main-ink">3</span>
                 </div>
                 <h4 className="text-xl font-bold text-slate-900 mb-3">Execute</h4>
                 <p className="text-slate-600 leading-relaxed text-sm">
@@ -901,7 +907,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
 
             {/* Header */}
             <div className="text-center mb-16">
-              <h2 className="text-main font-semibold tracking-wide uppercase text-sm mb-2">
+              <h2 className="text-main-ink font-semibold tracking-wide uppercase text-sm mb-2">
                 Powerful Features
               </h2>
               <h3 className="text-3xl md:text-4xl font-bold text-slate-900">
@@ -914,7 +920,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
 
               {/* Feature 1 */}
               <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
-                <div className="text-main text-2xl mb-4">🧠</div>
+                <div className="text-main-ink text-2xl mb-4">🧠</div>
                 <h4 className="font-bold text-lg text-slate-900 mb-2">
                   AI Concept & Keyword Generator
                 </h4>
@@ -998,7 +1004,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="text-center mb-12">
-              <h2 className="text-main font-semibold tracking-wide uppercase text-sm mb-2">
+              <h2 className="text-main-ink font-semibold tracking-wide uppercase text-sm mb-2">
                 Transparent Pricing
               </h2>
               <h3 className="text-3xl md:text-4xl font-bold text-slate-900 mb-6">
@@ -1062,7 +1068,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                     "Export (limited to 50% of total count)",
                   ].map((t, i) => (
                     <li key={i} className="flex items-start gap-3">
-                      <span className="mt-0.5 text-main">✓</span>
+                      <span className="mt-0.5 text-main-ink">✓</span>
                       <span>{t}</span>
                     </li>
                   ))}
@@ -1079,7 +1085,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
 
               {/* Premium Plan */}
               <div className="bg-slate-900 p-8 rounded-2xl border border-slate-800 shadow-xl relative text-white">
-                <div className="absolute top-0 right-0 bg-main text-white text-xs font-bold px-3 py-1 rounded-bl-lg rounded-tr-lg">
+                <div className="absolute top-0 right-0 bg-main text-ink text-xs font-bold px-3 py-1 rounded-bl-lg rounded-tr-lg">
                   POPULAR
                 </div>
 
@@ -1118,7 +1124,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                 <button
                   type="button"
                   onClick={() => setIsSignupOpen(true)}
-                  className="block w-full py-3 bg-main hover:bg-main-dark text-white text-center rounded-lg font-bold transition-colors shadow-lg shadow-main/30"
+                  className="block w-full py-3 bg-main hover:bg-main-dark text-ink text-center rounded-lg font-bold transition-colors shadow-lg shadow-main/30"
                 >
                   Try Beta Version
                 </button>
@@ -1141,7 +1147,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
               <div className="space-y-8">
                 <div className="relative pl-12">
                   <div className="absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-lg bg-main">
-                    <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
+                    <svg className="h-5 w-5 text-ink" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
@@ -1151,7 +1157,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                 </div>
                 <div className="relative pl-12">
                   <div className="absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-lg bg-main">
-                    <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
+                    <svg className="h-5 w-5 text-ink" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                     </svg>
                   </div>
@@ -1161,7 +1167,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                 </div>
                 <div className="relative pl-12">
                   <div className="absolute left-0 top-1 flex h-8 w-8 items-center justify-center rounded-lg bg-main">
-                    <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
+                    <svg className="h-5 w-5 text-ink" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0011.664 0l3.181-3.183m-11.664 0l4.992-4.993m-4.993 0l-3.181 3.183a8.25 8.25 0 000 11.664l3.181 3.183" />
                     </svg>
                   </div>
@@ -1215,27 +1221,27 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                 </ul>
               </div>
 =              <div className="rounded-lg border-2 border-main p-8 bg-white shadow-xl">
-                <h3 className="text-2xl font-bold text-main text-center">After PreVue</h3>
+                <h3 className="text-2xl font-bold text-main-ink text-center">After PreVue</h3>
                 <ul className="mt-6 space-y-4 text-text-dark">
                   <li className="flex items-start">
-                    <span className="text-main mr-2 font-bold">✓</span>
-                    <span>AI-powered concept expansion in <strong className="text-main">minutes</strong>.</span>
+                    <span className="text-main-ink mr-2 font-bold">✓</span>
+                    <span>AI-powered concept expansion in <strong className="text-main-ink">minutes</strong>.</span>
                   </li>
                   <li className="flex items-start">
-                    <span className="text-main mr-2 font-bold">✓</span>
-                    <span><strong className="text-main">Instant, optimized queries</strong> for all databases.</span>
+                    <span className="text-main-ink mr-2 font-bold">✓</span>
+                    <span><strong className="text-main-ink">Instant, optimized queries</strong> for all databases.</span>
                   </li>
                   <li className="flex items-start">
-                    <span className="text-main mr-2 font-bold">✓</span>
-                    <span><strong className="text-main">Live result counts</strong> for dynamic calibration.</span>
+                    <span className="text-main-ink mr-2 font-bold">✓</span>
+                    <span><strong className="text-main-ink">Live result counts</strong> for dynamic calibration.</span>
                   </li>
                   <li className="flex items-start">
-                    <span className="text-main mr-2 font-bold">✓</span>
-                    <span><strong className="text-main">Comprehensive coverage</strong>, maximized results.</span>
+                    <span className="text-main-ink mr-2 font-bold">✓</span>
+                    <span><strong className="text-main-ink">Comprehensive coverage</strong>, maximized results.</span>
                   </li>
                   <li className="flex items-start">
-                    <span className="text-main mr-2 font-bold">✓</span>
-                    <span>More time to focus on what matters: <strong className="text-main">screening</strong>.</span>
+                    <span className="text-main-ink mr-2 font-bold">✓</span>
+                    <span>More time to focus on what matters: <strong className="text-main-ink">screening</strong>.</span>
                   </li>
                 </ul>
               </div>
@@ -1247,18 +1253,18 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
         {/* <div ref={focusMattersRef} data-section="focus-matters" className="bg-fill angled-top-white angled-bottom-fill py-24 sm:py-32">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
-              <h2 className="text-base font-semibold leading-7 text-main">FOCUS ON WHAT MATTERS</h2>
+              <h2 className="text-base font-semibold leading-7 text-main-ink">FOCUS ON WHAT MATTERS</h2>
               <p className="mt-2 text-3xl font-bold tracking-tight text-text-dark sm:text-4xl">From Search Strategy to Evidence Synthesis, Faster.</p>
             </div>
             <div className="mt-12 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
               <div className="bg-fill p-6 rounded-lg">
                 <p className="text-lg leading-8 text-gray-700">
-                  PreVue <strong className="text-main">automates</strong> the tedious pre-screening search, capturing a greater number of relevant studies with higher precision.
+                  PreVue <strong className="text-main-ink">automates</strong> the tedious pre-screening search, capturing a greater number of relevant studies with higher precision.
                 </p>
               </div>
               <div className="bg-fill p-6 rounded-lg">
                 <p className="text-lg leading-8 text-gray-700">
-                  This <strong className="text-main">frees you</strong> to dedicate your expertise to the most critical phases: <strong className="text-secondary">screening, analysis, and synthesis.</strong>
+                  This <strong className="text-main-ink">frees you</strong> to dedicate your expertise to the most critical phases: <strong className="text-secondary">screening, analysis, and synthesis.</strong>
                 </p>
               </div>
             </div>
@@ -1276,7 +1282,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
         <div ref={testimonialsRef} data-section="testimonials" className="bg-white relative py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <div className="mx-auto max-w-xl text-center">
-              <h2 className="text-lg font-semibold leading-8 tracking-tight text-main">Testimonials</h2>
+              <h2 className="text-lg font-semibold leading-8 tracking-tight text-main-ink">Testimonials</h2>
               <p className="mt-2 text-3xl font-bold tracking-tight text-text-dark sm:text-4xl">What Researchers Say is the best about PreVue:</p>
             </div>
 
@@ -1319,7 +1325,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
               {/* Navigation Arrows */}
               <button
                 onClick={prevTestimonial}
-                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-12 bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition-colors z-10"
+                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 xl:-translate-x-12 bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition-colors z-10"
                 aria-label="Previous testimonials"
               >
                 <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1329,7 +1335,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
 
               <button
                 onClick={nextTestimonial}
-                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-12 bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition-colors z-10"
+                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 xl:translate-x-12 bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition-colors z-10"
                 aria-label="Next testimonials"
               >
                 <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1367,7 +1373,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
             <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 onClick={() => setIsSignupOpen(true)}
-                className="px-8 py-4 rounded-xl bg-main text-white font-bold shadow-xl hover:bg-main-dark"
+                className="px-8 py-4 rounded-xl bg-main text-ink font-bold shadow-xl hover:bg-main-dark"
               >
                 Join Waitlist
               </button>
@@ -1395,7 +1401,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                   <span className="text-6xl font-bold text-teal-600">HM</span>
                 </div>
                 <h3 className="mt-6 text-base font-semibold leading-7 tracking-tight text-text-dark">Hassan Mohammadian</h3>
-                <p className="text-sm leading-6 text-main">Founder</p>
+                <p className="text-sm leading-6 text-main-ink">Founder</p>
               </div>
               <div className="text-center">
                 <div className="mx-auto h-48 w-48 rounded-full bg-gradient-to-br from-orange-100 to-orange-50 flex items-center justify-center">
@@ -1515,7 +1521,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className={`block w-full rounded-md px-3.5 py-2.5 text-center text-sm font-semibold text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main transition-colors ${isSubmitting
+                  className={`block w-full rounded-md px-3.5 py-2.5 text-center text-sm font-semibold text-ink shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main transition-colors ${isSubmitting
                     ? 'bg-gray-400 cursor-not-allowed'
                     : 'bg-main hover:bg-main-dark'
                     }`}
@@ -1549,7 +1555,7 @@ function LandingPage({ onGetStarted, onGoToAdmin, onOpenTranslator }) {
       <footer className="bg-text-dark">
         <div className="mx-auto max-w-7xl px-6 py-8 lg:px-8">
           <div className="mt-8 border-t border-white/10 pt-8 text-center">
-            <p className="text-sm leading-5 text-gray-400">&copy; 2024 ReVue. For research and testing purposes only.</p>
+            <p className="text-sm leading-5 text-gray-400">&copy; {new Date().getFullYear()} ReVue. For research and testing purposes only.</p>
           </div>
         </div>
       </footer>

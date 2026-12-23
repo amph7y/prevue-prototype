@@ -105,7 +105,7 @@ const DefineStep = ({ state, actions }) => {
               <button 
                 type="button" 
                 onClick={() => setStep(2)} 
-                className="inline-flex items-center gap-x-2 rounded-md border border-transparent bg-main px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-main-dark"
+                className="inline-flex items-center gap-x-2 rounded-md border border-transparent bg-main px-6 py-3 text-base font-medium text-ink shadow-sm hover:bg-main-dark"
               >
                 Continue to Query
                 <ArrowUturnRightIcon className="h-5 w-5" />
@@ -116,12 +116,13 @@ const DefineStep = ({ state, actions }) => {
         <h2 className="text-2xl font-bold">Step 1. Define Your Research Question</h2>
         <div className="mt-6">
           <div className="flex justify-between items-center mb-2">
-            <label className="block text-lg font-semibold">Research Question</label>
+            <label htmlFor="research-question" className="block text-lg font-semibold">Research Question</label>
           </div>
           <div className="mb-4 p-3 text-sm text-gray-600 bg-gray-50 rounded-md">
             <strong>Note:</strong> You can generate concepts and keywords up to {Number.isFinite(capabilities.maxConceptGenerationsPerProject) ? capabilities.maxConceptGenerationsPerProject : 'unlimited'} times per project.
           </div>
           <textarea 
+            id="research-question"
             rows={3} 
             value={researchQuestion} 
             onChange={(e) => setResearchQuestion(e.target.value)} 
@@ -134,7 +135,7 @@ const DefineStep = ({ state, actions }) => {
               type="button"
               onClick={handleGenerateConcepts}
               disabled={isLoading || !researchQuestion.trim() || (Number.isFinite(capabilities.maxConceptGenerationsPerProject) && conceptsGenerationCount >= capabilities.maxConceptGenerationsPerProject)}
-              className="inline-flex items-center rounded-md border border-transparent bg-main px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-main-dark disabled:bg-main/50"
+              className="inline-flex items-center rounded-md border border-transparent bg-main px-6 py-3 text-base font-medium text-ink shadow-sm hover:bg-main-dark disabled:bg-main/50"
             >
               {isLoading ? (
                 <>
@@ -185,7 +186,7 @@ const DefineStep = ({ state, actions }) => {
               type="button"
               onClick={handleGenerateKeywordsForConcepts}
               disabled={isGeneratingKeywords || isLoading || activeConceptCount === 0 || (Number.isFinite(capabilities.maxKeywordGenerationsPerProject) && keywordsGenerationCount >= capabilities.maxKeywordGenerationsPerProject)}
-              className="inline-flex items-center rounded-md border border-transparent bg-main px-8 py-4 text-lg font-medium text-white shadow-sm hover:bg-main-dark disabled:bg-main/50 disabled:cursor-not-allowed"
+              className="inline-flex items-center rounded-md border border-transparent bg-main px-8 py-4 text-lg font-medium text-ink shadow-sm hover:bg-main-dark disabled:bg-main/50 disabled:cursor-not-allowed"
             >
               {isGeneratingKeywords ? (
                 <>
@@ -253,7 +254,7 @@ const DefineStep = ({ state, actions }) => {
               <button
                 type="button"
                 onClick={addNegativeKeyword}
-                className="text-sm text-main hover:text-main-dark flex items-center gap-1 hover:bg-main/10 px-3 py-2 rounded"
+                className="text-sm text-main-ink hover:text-main-dark flex items-center gap-1 hover:bg-main/10 px-3 py-2 rounded"
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -270,9 +271,9 @@ const DefineStep = ({ state, actions }) => {
               Choose how comprehensive you want the generated keywords to be.
             </p>
             <div className="mt-4">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {Object.values(keywordGenerationStyles).map((option) => (
-                  <label key={option.value} className="relative flex cursor-pointer rounded-lg border bg-white p-4 shadow-sm focus:outline-none">
+                  <label key={option.value} className="relative flex cursor-pointer rounded-lg border bg-white p-4 shadow-sm focus:outline-none focus-within:ring-2 focus-within:ring-main-ink focus-within:ring-offset-1">
                     <input
                       type="radio"
                       name="keyword-style"
@@ -291,7 +292,7 @@ const DefineStep = ({ state, actions }) => {
                       keywordStyle === option.value ? 'border-main bg-main' : 'border-gray-300'
                     }`}>
                       {keywordStyle === option.value && (
-                        <svg className="h-2.5 w-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <svg className="h-2.5 w-2.5 text-ink" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                         </svg>
                       )}
@@ -308,7 +309,7 @@ const DefineStep = ({ state, actions }) => {
               type="button"
               onClick={handleGenerateKeywordsForConcepts}
             disabled={isGeneratingKeywords || (Number.isFinite(capabilities.maxKeywordGenerationsPerProject) && keywordsGenerationCount >= capabilities.maxKeywordGenerationsPerProject)}
-              className="inline-flex items-center rounded-md border border-transparent bg-main px-8 py-4 text-lg font-medium text-white shadow-sm hover:bg-main-dark disabled:bg-main/50 disabled:cursor-not-allowed"
+              className="inline-flex items-center rounded-md border border-transparent bg-main px-8 py-4 text-lg font-medium text-ink shadow-sm hover:bg-main-dark disabled:bg-main/50 disabled:cursor-not-allowed"
             >
               {isGeneratingKeywords ? (
                 <>
@@ -337,9 +338,9 @@ const DefineStep = ({ state, actions }) => {
           {/* Keywords Section */}
           {hasKeywords && (
             <div className="mt-10">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-2xl font-bold">Review & Configure Keywords</h2>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={handleEditConcepts}
@@ -383,7 +384,7 @@ const DefineStep = ({ state, actions }) => {
           <button 
             type="button" 
             onClick={() => setStep(2)} 
-            className="inline-flex items-center gap-x-2 rounded-md border border-transparent bg-main px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-main-dark"
+            className="inline-flex items-center gap-x-2 rounded-md border border-transparent bg-main px-6 py-3 text-base font-medium text-ink shadow-sm hover:bg-main-dark"
           >
             Continue to Query
             <ArrowUturnRightIcon className="h-5 w-5" />

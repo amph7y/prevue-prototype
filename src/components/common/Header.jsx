@@ -29,11 +29,14 @@ function Header({
   actionButton = null,
   onGoToAdmin = null,
   onLogin = null,
+  // Extra links for the phone menu (shown with the section links when showNav is on)
+  menuActions = [],
 }) {
   const { downloads, setIsOpen } = useGlobalDownload();
   const { user, logout, isPremium, premiumUntil } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showRedeem, setShowRedeem] = useState(false);
+  const [showPhoneMenu, setShowPhoneMenu] = useState(false);
   const premiumLabel = premiumUntil
     ? `Premium · until ${premiumUntil.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`
     : 'Premium';
@@ -53,8 +56,10 @@ function Header({
   }, [showUserMenu]);
 
   const handleNavClick = (id) => {
+    setShowPhoneMenu(false);
     if (typeof onNavItemClick === 'function') onNavItemClick(id);
   };
+  const visibleNavItems = navItems.filter((item) => SHOW_PRICING || item.id !== 'pricing');
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
@@ -62,7 +67,7 @@ function Header({
         <div className="h-16 flex items-center justify-between gap-3">
 
           {/* Left: Logo */}
-          <div className="flex items-center gap-3 min-w-[180px]">
+          <div className="flex items-center gap-3 min-w-0 shrink-0">
             {onLogoClick ? (
               <button
                 onClick={onLogoClick}
@@ -86,14 +91,14 @@ function Header({
           {/* Center: Nav */}
           {showNav && (
             <nav className="hidden md:flex items-center justify-center gap-7 flex-1">
-              {navItems.filter((item) => SHOW_PRICING || item.id !== 'pricing').map((item) => {
+              {visibleNavItems.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
                   <button
                     key={item.id}
                     onClick={() => handleNavClick(item.id)}
                     className={`text-sm font-medium transition-colors ${
-                      isActive ? 'text-main' : 'text-gray-600 hover:text-main'
+                      isActive ? 'text-main-ink' : 'text-gray-600 hover:text-main'
                     }`}
                   >
                     <span className="relative">
@@ -109,13 +114,13 @@ function Header({
           )}
 
           {/* Right: Actions + User */}
-          <div className="flex items-center gap-3 min-w-[220px] justify-end">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 justify-end">
 
             {/* Download Center */}
             {showDownloadButton && downloads && downloads.length > 0 && (
               <button
                 onClick={() => setIsOpen(true)}
-                className="hidden sm:inline-flex items-center px-3 py-2 text-sm font-semibold rounded-md text-white bg-main hover:bg-main-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-main"
+                className="hidden sm:inline-flex items-center px-3 py-2 text-sm font-semibold rounded-md text-ink bg-main hover:bg-main-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-main"
               >
                 <DownloadIcon className="h-4 w-4 mr-2" />
                 Downloads ({downloads.filter(d => d.status === 'completed' || d.status === 'partial').length})
@@ -126,24 +131,42 @@ function Header({
             {onBackButtonClicked && (
               <button
                 onClick={onBackButtonClicked}
-                className="text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md text-sm font-medium"
+                className="text-gray-500 hover:text-gray-700 px-2 sm:px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap"
               >
                 {backButtonText || 'Back'}
               </button>
             )}
 
+            {/* Action Button (Join waitlist / admin etc) */}
+            {actionButton && <div className="flex items-center">{actionButton}</div>}
+
             {/* Login Button (guests only) */}
             {onLogin && !user && (
               <button
                 onClick={onLogin}
-                className="inline-flex items-center rounded-md bg-main px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-main-dark"
+                className="inline-flex items-center whitespace-nowrap rounded-md bg-main px-3 sm:px-4 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-main-dark"
               >
                 Login
               </button>
             )}
 
-            {/* Action Button (Join waitlist / admin etc) */}
-            {actionButton && <div className="flex items-center">{actionButton}</div>}
+            {/* Phone menu button (section links) */}
+            {showNav && (
+              <button
+                type="button"
+                onClick={() => setShowPhoneMenu((open) => !open)}
+                aria-expanded={showPhoneMenu}
+                aria-controls="phone-menu"
+                aria-label={showPhoneMenu ? 'Close menu' : 'Open menu'}
+                className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-md text-gray-700 hover:bg-gray-100"
+              >
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  {showPhoneMenu
+                    ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />}
+                </svg>
+              </button>
+            )}
 
             {/* User Menu */}
             {user && (
@@ -156,7 +179,7 @@ function Header({
                     <img className="h-8 w-8 rounded-full" src={user.photoURL} alt={user.displayName || 'User'} />
                   ) : (
                     <div className="h-8 w-8 rounded-full bg-main flex items-center justify-center">
-                      <span className="text-white text-sm font-medium">
+                      <span className="text-ink text-sm font-semibold">
                         {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
                       </span>
                     </div>
@@ -241,6 +264,33 @@ function Header({
           </div>
         </div>
       </div>
+
+      {/* Phone menu */}
+      {showNav && showPhoneMenu && (
+        <nav id="phone-menu" className="md:hidden border-t border-gray-200 bg-white px-4 py-2 shadow-md">
+          {visibleNavItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleNavClick(item.id)}
+              className={`block w-full rounded-md px-3 py-3 text-left text-base font-medium ${activeSection === item.id ? 'text-main-ink bg-gray-50' : 'text-gray-700 hover:bg-gray-50'}`}
+            >
+              {item.label}
+            </button>
+          ))}
+          {menuActions.length > 0 && <div className="my-2 border-t border-gray-100" />}
+          {menuActions.map((action) => (
+            <button
+              key={action.label}
+              type="button"
+              onClick={() => { setShowPhoneMenu(false); action.onClick(); }}
+              className="block w-full rounded-md px-3 py-3 text-left text-base font-medium text-gray-700 hover:bg-gray-50"
+            >
+              {action.label}
+            </button>
+          ))}
+        </nav>
+      )}
       {showRedeem && <RedeemPromoModal onClose={() => setShowRedeem(false)} />}
     </header>
   );

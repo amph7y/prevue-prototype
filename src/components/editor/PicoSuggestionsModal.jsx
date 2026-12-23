@@ -24,7 +24,7 @@ const PicoSuggestionsModal = ({ suggestionsState, onClose, onAddSuggestion }) =>
                                 <button 
                                     key={i} 
                                     onClick={() => onAddSuggestion(suggestion, suggestionsState.category)} 
-                                    className="bg-main/10 text-main rounded-full px-3 py-1 text-sm font-medium hover:bg-main/20"
+                                    className="bg-main/10 text-main-ink rounded-full px-3 py-1 text-sm font-medium hover:bg-main/20"
                                 >
                                     Add: "{suggestion}"
                                 </button>

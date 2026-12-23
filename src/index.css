@@ -4,6 +4,16 @@
 
 @import './styles/brand.css';
 
+/* Text boxes get a visible border (Tailwind's reset sets it to 0). Classes such as border-0 still win. */
+@layer base {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']),
+  textarea,
+  select {
+    border-width: 1px;
+    border-color: #9ca3af;
+  }
+}
+
 /* Spinner Animation */
 .spinner {
   border: 2px solid rgba(0, 0, 0, 0.1);

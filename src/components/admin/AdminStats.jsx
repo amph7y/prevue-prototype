@@ -76,15 +76,15 @@ const AdminStats = ({ users }) => {
   // Get users by month (last 6 months)
   const getUsersByMonth = () => {
     const months = [];
+    const now = new Date();
     for (let i = 5; i >= 0; i--) {
-      const date = new Date();
-      date.setMonth(date.getMonth() - i);
-      const monthKey = date.toISOString().slice(0, 7); // e.g. "2025-10"
+      // Day 1 first, so going back from the 31st doesn't skip short months; local time, not UTC
+      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
 
       const monthUsers = users.filter(user => {
         const createdDate = toDateSafe(user.createdAt);
         if (!createdDate) return false;
-        return createdDate.toISOString().slice(0, 7) === monthKey;
+        return createdDate.getFullYear() === date.getFullYear() && createdDate.getMonth() === date.getMonth();
       }).length;
 
       months.push({

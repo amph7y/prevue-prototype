@@ -795,7 +795,7 @@ function ProjectEditor({ project, onBackToDashboard, onRequireLogin, onRequireSi
                                                 )}
                                                 title={`Go to ${stepInfo.label}`}
                                             >
-                                                <CheckIcon className="h-6 w-6 text-white" />
+                                                <CheckIcon className="h-6 w-6 text-ink" />
                                             </button>
                                         ) : isCurrent ? (
                                             <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-main bg-white shadow-lg ring-4 ring-main ring-opacity-20">
@@ -823,7 +823,7 @@ function ProjectEditor({ project, onBackToDashboard, onRequireLogin, onRequireSi
                                         <div
                                             className={cn(
                                                 "text-xs font-semibold transition-colors duration-300",
-                                                isCurrent ? "text-main" : isCompleted ? "text-gray-700" : "text-gray-400"
+                                                isCurrent ? "text-main-ink" : isCompleted ? "text-gray-700" : "text-gray-400"
                                             )}
                                         >
                                             Step {s}

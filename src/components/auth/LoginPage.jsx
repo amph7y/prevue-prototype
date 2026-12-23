@@ -78,8 +78,8 @@ const LoginPage = ({ onSuccess, onBackToLanding, onGoToRegister }) => {
                     <div className="space-y-4">
                         <form className="space-y-4" onSubmit={handleEmailSignIn}>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Email</label>
-                                <input
+                                <label htmlFor="login-email" className="block text-sm font-medium text-gray-700">Email</label>
+                                <input id="login-email" autoComplete="email"
                                     type="email"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
@@ -89,8 +89,8 @@ const LoginPage = ({ onSuccess, onBackToLanding, onGoToRegister }) => {
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Password</label>
-                                <input
+                                <label htmlFor="login-password" className="block text-sm font-medium text-gray-700">Password</label>
+                                <input id="login-password" autoComplete="current-password"
                                     type="password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
@@ -121,7 +121,7 @@ const LoginPage = ({ onSuccess, onBackToLanding, onGoToRegister }) => {
                             type="button"
                             onClick={handleGoogleSignIn}
                             disabled={isGoogleLoading}
-                            className="group relative w-full flex justify-center py-4 px-6 border border-transparent text-lg font-medium rounded-lg text-white bg-main hover:bg-main-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-main disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 shadow-lg hover:shadow-glow"
+                            className="group relative w-full flex justify-center py-4 px-6 border border-transparent text-lg font-medium rounded-lg text-ink bg-main hover:bg-main-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-main disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 shadow-lg hover:shadow-glow"
                         >
                             {isGoogleLoading ? (
                                 <Spinner />
@@ -142,7 +142,7 @@ const LoginPage = ({ onSuccess, onBackToLanding, onGoToRegister }) => {
                                 <button
                                     type="button"
                                     onClick={onGoToRegister}
-                                    className="text-main hover:underline"
+                                    className="text-main-ink hover:underline"
                                 >
                                     Create one
                                 </button>

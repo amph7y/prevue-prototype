@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import useDialog from '../../hooks/useDialog.js';
 import { cn } from '../../utils/cn.js';
 import { BookOpenIcon } from '../common/Icons.jsx';
 import { UNIFIED_SEARCH_FIELDS } from '../../config/dbConfig.js';
@@ -87,6 +88,9 @@ const ConceptKeywordViewer = ({ concepts, actions }) => {
     };
 
     const closeManageModal = () => setManageModal({ open: false, conceptId: null, type: 'keywords' });
+    // Keyboard behaviour for the two pop-ups (focus inside, Tab kept in, Escape closes)
+    const listDialogRef = useDialog(!!conceptListModal, () => setConceptListModal(false));
+    const manageDialogRef = useDialog(manageModal.open, closeManageModal);
 
     const renderChips = (items, concept, type, conceptIndex = 0) => {
         const visible = items.map((item, originalIndex) => ({ item, originalIndex })).slice(0, MAX_VISIBLE_CHIPS);
@@ -113,12 +117,12 @@ const ConceptKeywordViewer = ({ concepts, actions }) => {
                                 type="checkbox"
                                 checked={!!item.active}
                                 onChange={() => handleKeywordToggle(concept.id, type, originalIndex)}
-                                className="sr-only"
+                                className="sr-only peer"
                                 id={checkboxId}
                             />
                             <span
                                 className={cn(
-                                    'inline-flex items-center justify-center h-4 w-4 rounded-sm border-2 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-main/40',
+                                    'inline-flex items-center justify-center h-4 w-4 rounded-sm border-2 transition-colors hover:bg-gray-50 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-1 peer-focus-visible:ring-main-ink',
                                     item.active ? cn(color.dot, 'border-transparent text-white') : 'bg-white border-gray-300'
                                 )}
                                 aria-hidden="true"
@@ -129,10 +133,10 @@ const ConceptKeywordViewer = ({ concepts, actions }) => {
                                     </svg>
                                 )}
                             </span>
+                                <span className={cn('ml-1', item.active ? '' : 'line-through')}>{item.term}</span>
                                 </label>
                             );
                         })()}
-                        <span className={cn(item.active ? '' : 'line-through')}>{item.term}</span>
                     </div>
                 ))}
                 {remaining > 0 && (
@@ -210,10 +214,10 @@ const ConceptKeywordViewer = ({ concepts, actions }) => {
             {conceptListModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center">
                     <div className="absolute inset-0 bg-black/40" onClick={() => setConceptListModal(false)}></div>
-                    <div className="relative bg-white w-full max-w-2xl mx-4 rounded-lg shadow-lg">
+                    <div ref={listDialogRef} role="dialog" aria-modal="true" aria-labelledby="concept-list-title" className="relative bg-white w-full max-w-2xl mx-4 rounded-lg shadow-lg">
                         <div className="px-5 py-4 border-b flex items-center justify-between">
-                            <h3 className="text-lg font-semibold">Select a Concept to Manage</h3>
-                            <button onClick={() => setConceptListModal(false)} className="text-gray-500 hover:text-gray-700">✕</button>
+                            <h3 id="concept-list-title" className="text-lg font-semibold">Select a Concept to Manage</h3>
+                            <button type="button" onClick={() => setConceptListModal(false)} aria-label="Close" className="text-gray-500 hover:text-gray-700">✕</button>
                         </div>
                         <div className="p-5 max-h-[70vh] overflow-auto">
                             <div className="space-y-3">
@@ -231,7 +235,7 @@ const ConceptKeywordViewer = ({ concepts, actions }) => {
                                             <button
                                                 type="button"
                                                 onClick={() => openManageModal(concept, 'keywords')}
-                                                className="flex-1 px-3 py-2 text-sm font-medium rounded-md bg-main/10 border border-main text-main hover:bg-main/20 transition-colors"
+                                                className="flex-1 px-3 py-2 text-sm font-medium rounded-md bg-main/10 border border-main text-main-ink hover:bg-main/20 transition-colors"
                                             >
                                                 Edit Keywords ({concept.keywords?.length || 0})
                                             </button>
@@ -260,10 +264,10 @@ const ConceptKeywordViewer = ({ concepts, actions }) => {
                 return (
                 <div className="fixed inset-0 z-50 flex items-center justify-center">
                     <div className="absolute inset-0 bg-black/40" onClick={closeManageModal}></div>
-                    <div className="relative bg-white w-full max-w-3xl mx-4 rounded-lg shadow-lg">
+                    <div ref={manageDialogRef} role="dialog" aria-modal="true" aria-labelledby="manage-keywords-title" className="relative bg-white w-full max-w-3xl mx-4 rounded-lg shadow-lg">
                         <div className="px-5 py-4 border-b flex items-center justify-between">
-                            <h3 className="text-lg font-semibold">Manage {manageModal.type === 'keywords' ? 'Keywords' : 'Controlled Vocabulary'} — {activeConcept.name}</h3>
-                            <button onClick={closeManageModal} className="text-gray-500 hover:text-gray-700">✕</button>
+                            <h3 id="manage-keywords-title" className="text-lg font-semibold">Manage {manageModal.type === 'keywords' ? 'Keywords' : 'Controlled Vocabulary'} — {activeConcept.name}</h3>
+                            <button type="button" onClick={closeManageModal} aria-label="Close" className="text-gray-500 hover:text-gray-700">✕</button>
                         </div>
                         <div className="p-5 max-h-[70vh] overflow-auto">
                             {manageModal.type === 'keywords' ? (
@@ -271,8 +275,8 @@ const ConceptKeywordViewer = ({ concepts, actions }) => {
                                     {activeConcept.keywords.map((kw, i) => (
                                         <div key={i} className="flex items-center gap-x-3 p-3 bg-gray-50 rounded-lg">
                                             <label className="flex-1 flex items-center gap-x-3 cursor-pointer select-none">
-                                                <input type="checkbox" checked={kw.active} onChange={() => handleKeywordToggle(activeConcept.id, 'keywords', i)} className="sr-only" />
-                                                <span className={cn('inline-flex items-center justify-center h-5 w-5 rounded-sm border-2 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-teal-600/30', kw.active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-gray-300')} aria-hidden="true">
+                                                <input type="checkbox" checked={kw.active} onChange={() => handleKeywordToggle(activeConcept.id, 'keywords', i)} className="sr-only peer" />
+                                                <span className={cn('inline-flex items-center justify-center h-5 w-5 rounded-sm border-2 transition-colors hover:bg-gray-50 peer-focus-visible:ring-2 peer-focus-visible:ring-main-ink focus:ring-offset-1 focus:ring-teal-600/30', kw.active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-gray-300')} aria-hidden="true">
                                                     {kw.active && (
                                                         <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
                                                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -288,6 +292,7 @@ const ConceptKeywordViewer = ({ concepts, actions }) => {
                                             </label>
                                             <select
                                                 value={kw.searchField || 4}
+                                                aria-label={`Search field for ${kw.term}`}
                                                 onChange={(e) => handleSearchFieldChange(activeConcept.id, 'keywords', i, e.target.value)}
                                                 disabled={!kw.active}
                                                 className={cn("px-2 py-1 text-sm border border-gray-300 rounded", kw.active ? "bg-white cursor-pointer" : "bg-gray-100 cursor-not-allowed text-gray-400")}
@@ -307,8 +312,8 @@ const ConceptKeywordViewer = ({ concepts, actions }) => {
                                     {activeConcept.controlled_vocabulary.map((vocab, i) => (
                                         <div key={i} className="flex items-center gap-x-3 p-3 bg-gray-50 rounded-lg">
                                             <label className="flex-1 flex items-center gap-x-3 cursor-pointer select-none">
-                                                <input type="checkbox" checked={vocab.active} onChange={() => handleKeywordToggle(activeConcept.id, 'controlled_vocabulary', i)} className="sr-only" />
-                                                <span className={cn('inline-flex items-center justify-center h-5 w-5 rounded-sm border-2 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-teal-600/30', vocab.active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-gray-300')} aria-hidden="true">
+                                                <input type="checkbox" checked={vocab.active} onChange={() => handleKeywordToggle(activeConcept.id, 'controlled_vocabulary', i)} className="sr-only peer" />
+                                                <span className={cn('inline-flex items-center justify-center h-5 w-5 rounded-sm border-2 transition-colors hover:bg-gray-50 peer-focus-visible:ring-2 peer-focus-visible:ring-main-ink focus:ring-offset-1 focus:ring-teal-600/30', vocab.active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-gray-300')} aria-hidden="true">
                                                     {vocab.active && (
                                                         <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
                                                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />

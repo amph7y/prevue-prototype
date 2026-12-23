@@ -208,7 +208,7 @@ function AppContent() {
   if (currentView === 'landing') {
     return (
       <GlobalDownloadProvider currentProjectId={activeProject?.id || null}>
-         <LandingPage onGetStarted={handleGetStarted} onGoToAdmin={isAdmin ? handleGoToAdmin : null} onOpenTranslator={openTranslatorFrom('landing')} />
+         <LandingPage onGetStarted={handleGetStarted} onGoToAdmin={isAdmin ? handleGoToAdmin : null} onOpenTranslator={openTranslatorFrom('landing')} onLogin={isAuthenticated ? null : () => setCurrentView('login')} />
         <DownloadCenter />
       </GlobalDownloadProvider>
     );
@@ -299,7 +299,7 @@ function AppContent() {
 
   return (
     <GlobalDownloadProvider currentProjectId={activeProject?.id || null}>
-       <LandingPage onGetStarted={handleGetStarted} onGoToAdmin={isAdmin ? handleGoToAdmin : null} onOpenTranslator={openTranslatorFrom('landing')} />
+       <LandingPage onGetStarted={handleGetStarted} onGoToAdmin={isAdmin ? handleGoToAdmin : null} onOpenTranslator={openTranslatorFrom('landing')} onLogin={isAuthenticated ? null : () => setCurrentView('login')} />
       <DownloadCenter />
     </GlobalDownloadProvider>
   );

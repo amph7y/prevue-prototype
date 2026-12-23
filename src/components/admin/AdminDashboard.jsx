@@ -263,7 +263,7 @@ const AdminDashboard = ({ onBackToLanding,onGoToAdmin }) => {
                       toast.error('Failed to export signups.');
                     }
                   }}
-                  className="rounded-md bg-main px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-main-dark"
+                  className="rounded-md bg-main px-3.5 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-main-dark"
                 >
                   Download Signups (CSV)
                 </button>

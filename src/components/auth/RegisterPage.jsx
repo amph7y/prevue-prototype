@@ -106,8 +106,8 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
 
                     <form className="space-y-4" onSubmit={handleSubmit}>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Name</label>
-                            <input
+                            <label htmlFor="register-name" className="block text-sm font-medium text-gray-700">Name</label>
+                            <input id="register-name" autoComplete="name"
                                 type="text"
                                 value={displayName}
                                 onChange={(e) => setDisplayName(e.target.value)}
@@ -116,8 +116,8 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Email</label>
-                            <input
+                            <label htmlFor="register-email" className="block text-sm font-medium text-gray-700">Email</label>
+                            <input id="register-email" autoComplete="email"
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
@@ -127,8 +127,8 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Password</label>
-                            <input
+                            <label htmlFor="register-password" className="block text-sm font-medium text-gray-700">Password</label>
+                            <input id="register-password" autoComplete="new-password"
                                 type="password"
                                 value={password}
                                 onChange={(e) => {
@@ -150,8 +150,8 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
                             )}
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Confirm Password</label>
-                            <input
+                            <label htmlFor="register-confirm" className="block text-sm font-medium text-gray-700">Confirm Password</label>
+                            <input id="register-confirm" autoComplete="new-password"
                                 type="password"
                                 value={confirmPassword}
                                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -184,7 +184,7 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="w-full py-3 px-6 rounded-lg bg-main text-white font-medium hover:bg-main-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-main disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+                            className="w-full py-3 px-6 rounded-lg bg-main text-ink font-medium hover:bg-main-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-main disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
                         >
                             {isSubmitting ? <Spinner /> : 'Create account'}
                         </button>
@@ -194,7 +194,7 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
                                 <button
                                     type="button"
                                     onClick={onBackToLogin}
-                                    className="text-main hover:underline"
+                                    className="text-main-ink hover:underline"
                                 >
                                     Sign in
                                 </button>

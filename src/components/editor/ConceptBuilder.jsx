@@ -232,7 +232,7 @@ const ConceptBuilder = ({ state, actions }) => {
                 type="button"
                 onClick={handleJoin}
                 disabled={pickedCount < 2}
-                className="inline-flex items-center gap-1 rounded-md bg-main px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-main-dark disabled:bg-main/50"
+                className="inline-flex items-center gap-1 rounded-md bg-main px-3 py-1.5 text-sm font-medium text-ink shadow-sm hover:bg-main-dark disabled:bg-main/50"
             >
                 <JoinIcon className="h-4 w-4" />
                 {pickedCount >= 2 ? `Join ${pickedCount}` : 'Join'}
@@ -386,7 +386,7 @@ const ConceptBuilder = ({ state, actions }) => {
                         }}
                         className="rounded-md border-gray-300 py-1 text-sm shadow-sm"
                     />
-                    <button type="button" onClick={saveEdit} className="rounded-md bg-main px-2 py-1 text-xs font-medium text-white hover:bg-main-dark">
+                    <button type="button" onClick={saveEdit} className="rounded-md bg-main px-2 py-1 text-xs font-medium text-ink hover:bg-main-dark">
                         Save
                     </button>
                     <button type="button" onClick={cancelEdit} className="px-2 py-1 text-xs text-gray-600 hover:text-gray-800">
@@ -493,7 +493,7 @@ const ConceptBuilder = ({ state, actions }) => {
                             type="button"
                             onClick={() => handleAnswer(followUp)}
                             disabled={isAnswering || !typed.trim()}
-                            className="inline-flex items-center justify-center rounded-md bg-main px-3 py-2 text-sm font-medium text-white hover:bg-main-dark disabled:bg-main/50"
+                            className="inline-flex items-center justify-center rounded-md bg-main px-3 py-2 text-sm font-medium text-ink hover:bg-main-dark disabled:bg-main/50"
                         >
                             {busy ? (
                                 <>
@@ -522,7 +522,7 @@ const ConceptBuilder = ({ state, actions }) => {
                                 onClick={() => startEditAnswer(followUp)}
                                 disabled={isAnswering}
                                 aria-label={`Edit your answer to: ${followUp.question}`}
-                                className="inline-flex items-center gap-1 text-sm font-medium text-main hover:underline disabled:opacity-50"
+                                className="inline-flex items-center gap-1 text-sm font-medium text-main-ink hover:underline disabled:opacity-50"
                             >
                                 <PencilIcon className="h-3.5 w-3.5" />
                                 Edit
@@ -541,7 +541,7 @@ const ConceptBuilder = ({ state, actions }) => {
                                                 title="Add this concept"
                                                 className="inline-flex items-center gap-1 rounded-l-full px-3 py-1 text-gray-700 hover:bg-main/10 disabled:opacity-50"
                                             >
-                                                <PlusCircleIcon className="h-4 w-4 text-main" />
+                                                <PlusCircleIcon className="h-4 w-4 text-main-ink" />
                                                 {suggestion.name}
                                             </button>
                                             <button
@@ -561,7 +561,7 @@ const ConceptBuilder = ({ state, actions }) => {
                                                 type="button"
                                                 onClick={() => handleAddAnswerSuggestions(followUp.id, waiting.map((s) => s.id))}
                                                 disabled={atLimit}
-                                                className="text-sm font-medium text-main hover:underline disabled:opacity-50"
+                                                className="text-sm font-medium text-main-ink hover:underline disabled:opacity-50"
                                             >
                                                 Add all
                                             </button>
@@ -625,7 +625,7 @@ const ConceptBuilder = ({ state, actions }) => {
                 {followUps.length > 0 && (
                     <div className="mt-4">
                         <h4 className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                            <LightBulbIcon className="h-5 w-5 text-main" />
+                            <LightBulbIcon className="h-5 w-5 text-main-ink" />
                             Questions from the AI
                         </h4>
                         <p className="mt-1 text-xs text-gray-500">
@@ -650,7 +650,7 @@ const ConceptBuilder = ({ state, actions }) => {
                                         title="Add this concept"
                                         className="inline-flex items-center gap-1 rounded-l-full px-3 py-1 text-gray-700 hover:bg-main/10 disabled:opacity-50"
                                     >
-                                        <PlusCircleIcon className="h-4 w-4 text-main" />
+                                        <PlusCircleIcon className="h-4 w-4 text-main-ink" />
                                         {suggestion.name}
                                     </button>
                                     <button
@@ -690,7 +690,7 @@ const ConceptBuilder = ({ state, actions }) => {
                             type="button"
                             onClick={handleAddManual}
                             disabled={!manualName.trim() || atLimit}
-                            className="inline-flex items-center gap-1 rounded-md bg-main px-4 py-2 text-sm font-medium text-white hover:bg-main-dark disabled:bg-main/50"
+                            className="inline-flex items-center gap-1 rounded-md bg-main px-4 py-2 text-sm font-medium text-ink hover:bg-main-dark disabled:bg-main/50"
                         >
                             <PlusCircleIcon className="h-5 w-5" />
                             Add

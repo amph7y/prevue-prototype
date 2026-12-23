@@ -72,7 +72,7 @@ export default function PromoRedeemer() {
                     Sign up or sign in to get premium with code <span className="font-mono font-semibold">{pending}</span>.
                 </p>
                 <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => open('register')} className="rounded-md bg-main px-4 py-2 text-sm font-semibold text-white hover:bg-main-dark">Sign up</button>
+                    <button type="button" onClick={() => open('register')} className="rounded-md bg-main px-4 py-2 text-sm font-semibold text-ink hover:bg-main-dark">Sign up</button>
                     <button type="button" onClick={() => open('login')} className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50">Sign in</button>
                     <button type="button" onClick={() => setHidden(true)} aria-label="Hide" className="px-2 text-gray-500 hover:text-gray-800">✕</button>
                 </div>

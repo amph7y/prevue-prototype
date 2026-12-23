@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { getCountries, getCountryCallingCode, isValidPhoneNumber } from 'libphonenumber-js';
+import useDialog from '../../hooks/useDialog.js';
 
 // Helper function to get a list of all country codes and labels
 const getCountryCodeList = () => {
@@ -15,6 +16,7 @@ const getCountryCodeList = () => {
 
 
 function SignupModal({ onClose }) {
+  const dialogRef = useDialog(true, onClose);
   const allCountryCodes = useMemo(() => getCountryCodeList(), []);
   const defaultIsoCode = 'QA';
   const defaultCallingCode = `+${getCountryCallingCode(defaultIsoCode)}`;
@@ -111,21 +113,21 @@ function SignupModal({ onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-md mx-4 rounded-lg bg-white shadow-xl">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="waitlist-title" className="relative z-10 w-full max-w-md mx-4 rounded-lg bg-white shadow-xl">
         <div className="px-6 py-5 border-b border-gray-200 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-text-dark">Join the List</h3>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">✕</button>
+          <h3 id="waitlist-title" className="text-lg font-semibold text-text-dark">Join the List</h3>
+          <button type="button" onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-gray-700">✕</button>
         </div>
         <form onSubmit={handleSubmit} className="px-6 pt-5 pb-6">
           {/* Name */}
           <div>
-            <label htmlFor="name" className="block text-sm font-semibold leading-6 text-text-dark">
+            <label htmlFor="waitlist-name" className="block text-sm font-semibold leading-6 text-text-dark">
               Full Name
             </label>
             <div className="mt-2.5">
               <input
                 type="text"
-                id="name"
+                id="waitlist-name"
                 name="name"
                 value={form.name}
                 onChange={handleChange}
@@ -137,13 +139,13 @@ function SignupModal({ onClose }) {
 
           {/* Email */}
           <div className="mt-4">
-            <label htmlFor="email" className="block text-sm font-semibold leading-6 text-text-dark">
+            <label htmlFor="waitlist-email" className="block text-sm font-semibold leading-6 text-text-dark">
               Email
             </label>
             <div className="mt-2.5">
               <input
                 type="email"
-                id="email"
+                id="waitlist-email"
                 name="email"
                 value={form.email}
                 onChange={handleChange}
@@ -155,12 +157,12 @@ function SignupModal({ onClose }) {
 
           {/* Phone with Country Code */}
           <div className="mt-4">
-            <label htmlFor="phone" className="block text-sm font-semibold leading-6 text-text-dark">
+            <label htmlFor="waitlist-phone" className="block text-sm font-semibold leading-6 text-text-dark">
               Phone
             </label>
             <div className="mt-2.5 flex">
               <select
-                id="countryIsoCode"
+                id="waitlist-countryIsoCode"
                 name="countryIsoCode"
                 value={form.countryIsoCode}
                 onChange={handleChange}
@@ -175,7 +177,7 @@ function SignupModal({ onClose }) {
               </select>
               <input
                 type="tel"
-                id="phone"
+                id="waitlist-phone"
                 name="phone"
                 value={form.phone}
                 onChange={handleChange}
@@ -189,14 +191,14 @@ function SignupModal({ onClose }) {
           {/* Notify Checkbox */}
           <div className="mt-4 flex items-center">
             <input
-              id="notify"
+              id="waitlist-notify"
               name="notify"
               type="checkbox"
               checked={!!form.notify}
               onChange={handleChange}
-              className="h-4 w-4 rounded border-gray-300 text-main focus:ring-main"
+              className="h-4 w-4 rounded border-gray-300 text-main-ink focus:ring-main"
             />
-            <label htmlFor="notify" className="ml-2 block text-sm text-gray-700">
+            <label htmlFor="waitlist-notify" className="ml-2 block text-sm text-gray-700">
               Notify me when the app is ready
             </label>
           </div>
@@ -221,7 +223,7 @@ function SignupModal({ onClose }) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`rounded-md px-4 py-2 text-sm font-semibold text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main ${
+              className={`rounded-md px-4 py-2 text-sm font-semibold text-ink shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main ${
                 isSubmitting ? 'bg-gray-400 cursor-not-allowed' : 'bg-main hover:bg-main-dark'
               }`}
             >

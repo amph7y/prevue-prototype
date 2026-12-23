@@ -163,7 +163,7 @@ function TranslationCard({ result, edit, onEdit, onReset }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={handleOpen}
-                            className="inline-flex items-center gap-1 rounded-md bg-main px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-main-dark"
+                            className="inline-flex items-center gap-1 rounded-md bg-main px-3 py-1.5 text-sm font-medium text-ink shadow-sm hover:bg-main-dark"
                             data-testid={`translation-link-${key}`}
                         >
                             {link.prefilled ? `Search ${name}` : `Open ${name}`}

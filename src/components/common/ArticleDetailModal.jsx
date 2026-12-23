@@ -3,10 +3,12 @@ import toast from 'react-hot-toast';
 import PropTypes from 'prop-types';
 import { XCircleIcon } from './Icons.jsx';
 import Spinner from './Spinner.jsx';
+import useDialog from '../../hooks/useDialog.js';
 
 function ArticleDetailModal({ article, onClose }) {
     const [details, setDetails] = useState({ abstract: '', doi: '', url: '#' });
     const [isLoading, setIsLoading] = useState(true);
+    const dialogRef = useDialog(true, onClose);
 
     useEffect(() => {
         const fetchDetails = async () => {
@@ -54,12 +56,12 @@ function ArticleDetailModal({ article, onClose }) {
     if (!article) return null;
 
     return (
-        <div className="fixed inset-0 bg-gray-500 bg-opacity-75 z-50 flex justify-center items-center p-4">
-            <div className="relative bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 bg-gray-500 bg-opacity-75 z-[70] flex justify-center items-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+            <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="article-detail-title" className="relative bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
                 <div className="p-6 border-b border-gray-200">
                     <div className="flex justify-between items-start">
-                        <h3 className="text-xl font-bold text-gray-900">{article.title}</h3>
-                        <button onClick={onClose}><XCircleIcon className="h-6 w-6 text-gray-400 hover:text-gray-600" /></button>
+                        <h3 id="article-detail-title" className="text-xl font-bold text-gray-900">{article.title}</h3>
+                        <button type="button" onClick={onClose} aria-label="Close article details" className="ml-3 shrink-0 rounded-md p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-main-ink"><XCircleIcon className="h-6 w-6 text-gray-400 hover:text-gray-600" aria-hidden="true" /></button>
                     </div>
                     <p className="text-sm text-gray-600 mt-2">{article.authors?.map(a => a.name).join(', ')}</p>
                     <p className="text-sm text-gray-500 mt-1">{article.source || article.venue || 'N/A'} ({article.pubdate || article.year || 'N/A'})</p>
@@ -74,7 +76,7 @@ function ArticleDetailModal({ article, onClose }) {
                 </div>
                 <div className="p-6 bg-gray-50 rounded-b-lg border-t border-gray-200 flex justify-between items-center">
                     <p className="text-sm text-gray-600">DOI: {details.doi || 'N/A'}</p>
-                    <a href={details.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-md border border-transparent bg-main px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-main-dark">
+                    <a href={details.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-md border border-transparent bg-main px-4 py-2 text-sm font-medium text-ink shadow-sm hover:bg-main-dark">
                         View Source Article
                     </a>
                 </div>

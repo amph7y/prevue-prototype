@@ -21,7 +21,7 @@ const ResultsViewer = ({ state, actions }) => {
                 Create a free account to export your results.
                 <button
                     onClick={() => { toast.dismiss(t.id); if (typeof onRequireSignup === 'function') onRequireSignup(); }}
-                    className="rounded-md bg-main px-3 py-1 text-xs font-semibold text-white hover:bg-main-dark"
+                    className="rounded-md bg-main px-3 py-1 text-xs font-semibold text-ink hover:bg-main-dark"
                 >
                     Sign up
                 </button>
@@ -168,12 +168,12 @@ const ResultsViewer = ({ state, actions }) => {
     };
 
     const navButtons = (
-       <div className="flex justify-between items-center">
+       <div className="flex flex-wrap gap-3 justify-between items-center">
             <button type="button" onClick={() => setStep(2)} className="inline-flex items-center gap-x-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50"><ArrowUturnLeftIcon className="h-5 w-5 text-gray-400" />Back to Queries</button>
             <button onClick={() => {
                 if (isGuestProject || !capabilities.canExport) { notifyGuestLocked(); return; }
                 setIsExportModalOpen(true);
-            }} className="inline-flex items-center gap-x-2 px-4 py-2 text-sm font-medium text-white bg-main border border-transparent rounded-md shadow-sm hover:bg-main-dark">
+            }} className="inline-flex items-center gap-x-2 px-4 py-2 text-sm font-medium text-ink bg-main border border-transparent rounded-md shadow-sm hover:bg-main-dark">
                 <DownloadIcon className="h-5 w-5" /> Export All
             </button>
         </div>
@@ -198,22 +198,23 @@ const ResultsViewer = ({ state, actions }) => {
                             <p className="text-sm text-green-700">{deduplicationResult.count} duplicates found and hidden.</p>
                         )}
                     </div>
-                    <div className="flex items-center gap-x-4">
-                        <div className="w-64">
+                    <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-x-4">
+                        <div className="w-full sm:w-64">
                             <input 
                                 type="text" 
                                 placeholder="Filter articles by title, journal, or author..." 
+                                aria-label="Filter articles"
                                 value={filter} 
                                 onChange={(e) => setFilter(e.target.value)} 
                                 className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 text-sm"
                             />
                         </div>
                         <div className="flex items-center gap-x-2">
-                            <label htmlFor="pageSize" className="text-sm font-medium text-gray-700">Results per page:</label>
-                            <select id="pageSize" value={pageSize} onChange={e => setPageSize(Number(e.target.value))} className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                            <label htmlFor="pageSize" className="text-sm font-medium text-gray-700 whitespace-nowrap">Results per page:</label>
+                            <select id="pageSize" value={pageSize} onChange={e => setPageSize(Number(e.target.value))} className="block w-24 pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
                                 <option>10</option><option>25</option><option>50</option><option>100</option>
                             </select>
-                            <button onClick={() => handleRunSearch(true)} className="p-2 text-white bg-main rounded-md hover:bg-main-dark"><RefreshIcon className="h-5 w-5"/></button>
+                            <button type="button" onClick={() => handleRunSearch(true)} aria-label="Run the search again" title="Run the search again" className="p-2 text-ink bg-main rounded-md hover:bg-main-dark"><RefreshIcon className="h-5 w-5" aria-hidden="true"/></button>
                         </div>
                     </div>
                 </div>
@@ -223,7 +224,7 @@ const ResultsViewer = ({ state, actions }) => {
                     <div className="bg-white rounded-lg shadow overflow-hidden">
                         {/* Tab Headers */}
                         <div className="border-b border-gray-200">
-                            <nav className="flex space-x-8 px-4" aria-label="Tabs">
+                            <nav className="flex space-x-8 px-4 overflow-x-auto" aria-label="Tabs">
                                 {availableDatabases.map(dbKey => {
                                     const totalCount = getTotalItemsForTab(dbKey);
                                     
@@ -276,11 +277,15 @@ const ResultsViewer = ({ state, actions }) => {
                                         <table className="min-w-full divide-y divide-gray-200">
                                             <thead className="bg-gray-50">
                                                 <tr>
-                                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-2/5 cursor-pointer" onClick={() => handleSort('title')}>
-                                                        Title {renderSortArrow('title')}
+                                                    <th scope="col" aria-sort={sortBy.field === 'title' ? (sortBy.order === 'desc' ? 'descending' : 'ascending') : 'none'} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-2/5">
+                                                        <button type="button" onClick={() => handleSort('title')} className="inline-flex items-center uppercase tracking-wider rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-main-ink">
+                                                            Title {renderSortArrow('title')}
+                                                        </button>
                                                     </th>
-                                                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6 cursor-pointer" onClick={() => handleSort('year')}>
-                                                        Year {renderSortArrow('year')}
+                                                    <th scope="col" aria-sort={sortBy.field === 'year' ? (sortBy.order === 'desc' ? 'descending' : 'ascending') : 'none'} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">
+                                                        <button type="button" onClick={() => handleSort('year')} className="inline-flex items-center uppercase tracking-wider rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-main-ink">
+                                                            Year {renderSortArrow('year')}
+                                                        </button>
                                                     </th>
                                                     <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-2/5">
                                                         Journal/Venue
@@ -377,7 +382,7 @@ const ResultsViewer = ({ state, actions }) => {
                                                                         disabled={loadingPage}
                                                                         className={`px-3 py-1 text-sm border rounded-md disabled:opacity-50 ${
                                                                             pageNum === currentPageNum
-                                                                                ? 'bg-main text-white border-main'
+                                                                                ? 'bg-main text-ink border-main'
                                                                                 : 'border-gray-300 hover:bg-gray-50'
                                                                         }`}
                                                                     >

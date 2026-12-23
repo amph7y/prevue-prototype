@@ -335,7 +335,7 @@ function ProjectDashboard({ onSelectProject, userId, user, onBackToLanding, onGo
                                 {/* Temporarily hidden: Are you interested section
                                 <div className="mt-4 flex flex-wrap gap-3 items-center">
                                     <span className="text-sm text-gray-700">Are you interested?</span>
-                                    <button onClick={() => handleGapInterest(true)} className="inline-flex items-center gap-x-2 rounded-md border border-transparent bg-main/10 px-3 py-1.5 text-sm font-medium text-main shadow-sm hover:bg-main/20">Yes</button>
+                                    <button onClick={() => handleGapInterest(true)} className="inline-flex items-center gap-x-2 rounded-md border border-transparent bg-main/10 px-3 py-1.5 text-sm font-medium text-main-ink shadow-sm hover:bg-main/20">Yes</button>
                                     <button onClick={() => handleGapInterest(false)} className="inline-flex items-center gap-x-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">Not right now</button>
                                 </div>
                                 */}

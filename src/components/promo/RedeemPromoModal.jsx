@@ -59,7 +59,7 @@ export default function RedeemPromoModal({ onClose }) {
                 </div>
                 <div className="flex justify-end gap-2">
                     <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-700 hover:underline">Cancel</button>
-                    <button type="submit" disabled={saving || !code.trim()} className="rounded-md bg-main px-4 py-2 text-sm font-semibold text-white hover:bg-main-dark disabled:opacity-50">
+                    <button type="submit" disabled={saving || !code.trim()} className="rounded-md bg-main px-4 py-2 text-sm font-semibold text-ink hover:bg-main-dark disabled:opacity-50">
                         {saving ? 'Redeeming…' : 'Redeem'}
                     </button>
                 </div>

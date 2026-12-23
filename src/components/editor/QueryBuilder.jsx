@@ -26,7 +26,7 @@ const QueryBuilder = ({ state, actions }) => {
                 Create a free account to unlock this feature.
                 <button
                     onClick={() => { toast.dismiss(t.id); if (typeof onRequireSignup === 'function') onRequireSignup(); }}
-                    className="rounded-md bg-main px-3 py-1 text-xs font-semibold text-white hover:bg-main-dark"
+                    className="rounded-md bg-main px-3 py-1 text-xs font-semibold text-ink hover:bg-main-dark"
                 >
                     Sign up
                 </button>
@@ -91,7 +91,7 @@ const QueryBuilder = ({ state, actions }) => {
                     conceptsCount: concepts.length
                 });
                 handleRunSearch();
-            }} disabled={isSearching} className="inline-flex items-center rounded-md border border-transparent bg-main px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-main-dark disabled:bg-main/50">
+            }} disabled={isSearching} className="inline-flex items-center rounded-md border border-transparent bg-main px-6 py-3 text-base font-medium text-ink shadow-sm hover:bg-main-dark disabled:bg-main/50">
                 {isSearching ? <><Spinner /> <span className='ml-2'>Searching...</span></> : <><SearchIcon className="h-5 w-5 mr-2" /><span>{capabilities.requiresLoginForSearch ? 'Sign in to Run Search' : 'Run Live Search'}</span></>}
             </button>
         </div>
@@ -144,7 +144,7 @@ const QueryBuilder = ({ state, actions }) => {
                                     <div className="ml-3 text-sm">
                                         <label htmlFor={key} className={(isAllowed && !disableCheckbox) ? "font-medium text-gray-900" : "font-medium text-gray-400"}>{name}</label>
                                         {isGuestLocked ? (
-                                            <div className="text-xs text-main cursor-pointer" onClick={notifyGuestLocked}>Create account to use</div>
+                                            <button type="button" className="text-xs text-main-ink underline-offset-2 hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-main-ink" onClick={notifyGuestLocked}>Create account to use</button>
                                         ) : (isManualOnly(key) && (
                                             <div className="text-xs text-gray-500">Manual count only</div>
                                         ))}
@@ -302,6 +302,7 @@ const QueryBuilder = ({ state, actions }) => {
                                                 }`}
                                                 role="switch"
                                                 aria-checked={enabledControlledVocabTypes.mesh}
+                                                aria-label="Parallel MeSH search"
                                             >
                                                 <span
                                                     className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${

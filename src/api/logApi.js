@@ -138,12 +138,15 @@ export const logApi = {
       // Group logs by hour
       const hourlyActivity = {};
       const hourlyUsers = {};
+      // Only regular users' activity is counted, so percentages use that total
+      let counted = 0;
       
       logs.logs.forEach(log => {
         // Skip admin actions and admin users to focus on regular user activity only
         if (isAdminAction(log.action) || adminUserIds.includes(log.userId)) {
           return;
         }
+        counted += 1;
         
         const hour = log.createdAt.getHours();
         hourlyActivity[hour] = (hourlyActivity[hour] || 0) + 1;
@@ -168,14 +171,14 @@ export const logApi = {
             hourFormatted: `${ampmHour}:00 ${suffix}`,
             count,
             userCount: hourlyUsers[hour] ? hourlyUsers[hour].size : 0,
-            percentage: (count / logs.logs.length) * 100
+            percentage: counted ? (count / counted) * 100 : 0
           };
         })
         .sort((a, b) => b.count - a.count);
 
       return {
         busiestHours,
-        totalLogs: logs.logs.length,
+        totalLogs: counted,
         dateRange: { start, end }
       };
     } catch (error) {
@@ -213,15 +216,18 @@ export const logApi = {
       const dailyActivity = {};
       const dailyUsers = {};
       const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      let counted = 0;
       
       logs.logs.forEach(log => {
         // Skip admin actions and admin users to focus on regular user activity only
         if (isAdminAction(log.action) || adminUserIds.includes(log.userId)) {
           return;
         }
+        counted += 1;
         
         const logDate = log.createdAt;
-        const dateKey = logDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+        // The admin's own calendar day (toISOString would use UTC and shift late-night activity)
+        const dateKey = `${logDate.getFullYear()}-${String(logDate.getMonth() + 1).padStart(2, '0')}-${String(logDate.getDate()).padStart(2, '0')}`;
         const dayOfWeek = logDate.getDay();
         
         dailyActivity[dateKey] = (dailyActivity[dateKey] || 0) + 1;
@@ -238,7 +244,8 @@ export const logApi = {
       // Convert to array and sort by activity count
       const busiestDays = Object.entries(dailyActivity)
         .map(([dateKey, count]) => {
-          const date = new Date(dateKey);
+          const [y, m, d] = dateKey.split('-').map(Number);
+          const date = new Date(y, m - 1, d);
           const dayOfWeek = date.getDay();
           return {
             date: dateKey,
@@ -251,14 +258,14 @@ export const logApi = {
             }),
             count,
             userCount: dailyUsers[dateKey] ? dailyUsers[dateKey].size : 0,
-            percentage: (count / logs.logs.length) * 100
+            percentage: counted ? (count / counted) * 100 : 0
           };
         })
         .sort((a, b) => b.count - a.count);
 
       return {
         busiestDays,
-        totalLogs: logs.logs.length,
+        totalLogs: counted,
         dateRange: { start, end }
       };
     } catch (error) {
