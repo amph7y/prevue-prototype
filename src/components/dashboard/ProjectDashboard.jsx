@@ -15,6 +15,7 @@ import Spinner from '../common/Spinner.jsx';
 import Header from '../common/Header.jsx';
 import { checkLifetimeProjectLimit, formatResetDate, debugLifetimeLimit, testLifetimeCalculation, recordProjectCreationEvent } from '../../utils/projectLimits.js';
 import { useAuth } from '../../contexts/AuthContext.jsx';
+import PremiumNotice from '../promo/PremiumNotice.jsx';
 
 function ProjectDashboard({ onSelectProject, userId, user, onBackToLanding, onGoToAdmin, isGuest = false, onStartGuestProject, onLogin, onOpenTranslator }) {
 
@@ -317,6 +318,7 @@ function ProjectDashboard({ onSelectProject, userId, user, onBackToLanding, onGo
             <main>
                 <div className="mx-auto max-w-7xl py-6 sm:px-6 lg:px-8">
                     <div className="px-4 py-6 sm:px-0 space-y-8">
+                        <PremiumNotice />
                         {showGapSection ? (
                             <div className="bg-white p-6 rounded-lg shadow-md">
                                 <div className="flex items-start justify-between">

@@ -14,6 +14,7 @@ import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { handleError } from '../utils/utils.js';
 import { getMyPlan } from '../api/planApi.js';
+import { redeemPromoCode as redeemOnServer } from '../api/promoApi.js';
 import logger from '../utils/logger.js';
 
 const AuthContext = createContext();
@@ -49,6 +50,14 @@ export const AuthProvider = ({ children }) => {
             return null;
         }
     }, []);
+
+    // Redeems a code, then reloads the plan so premium features unlock without a reload.
+    // Throws the server's message (for example "This code has expired.") if refused.
+    const redeemPromoCode = useCallback(async (code) => {
+        const result = await redeemOnServer(code);
+        await refreshPlan();
+        return result;
+    }, [refreshPlan]);
 
     useEffect(() => {
         if (user) refreshPlan();
@@ -366,7 +375,8 @@ export const AuthProvider = ({ children }) => {
         // Set when premium has an end date (promo code or subscription); null otherwise
         premiumUntil: planStatus?.premiumUntil ? new Date(planStatus.premiumUntil) : null,
         premiumSource: planStatus?.source || (isPremium ? 'admin' : null),
-        refreshPlan
+        refreshPlan,
+        redeemPromoCode
     };
 
     return (

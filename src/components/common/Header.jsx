@@ -3,6 +3,8 @@ import { DownloadIcon } from './Icons.jsx';
 import { useGlobalDownload } from '../../contexts/GlobalDownloadContext.jsx';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import { SHOW_PRICING } from '../../config/features.js';
+import RedeemPromoModal from '../promo/RedeemPromoModal.jsx';
+import { formatPremiumDate } from '../../utils/pendingPromo.js';
 
 function Header({
   title = "",
@@ -29,8 +31,12 @@ function Header({
   onLogin = null,
 }) {
   const { downloads, setIsOpen } = useGlobalDownload();
-  const { user, logout } = useAuth();
+  const { user, logout, isPremium, premiumUntil } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showRedeem, setShowRedeem] = useState(false);
+  const premiumLabel = premiumUntil
+    ? `Premium · until ${premiumUntil.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`
+    : 'Premium';
   const userMenuRef = useRef(null);
 
   useEffect(() => {
@@ -156,6 +162,11 @@ function Header({
                   <span className="hidden lg:inline text-sm font-medium max-w-36 truncate">
                     {user.displayName || user.email || 'User'}
                   </span>
+                  {isPremium && (
+                    <span className="hidden md:inline-flex items-center rounded-full bg-main/15 px-2 py-0.5 text-xs font-semibold text-main-dark whitespace-nowrap">
+                      {premiumLabel}
+                    </span>
+                  )}
 
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -170,7 +181,25 @@ function Header({
                         <div className="truncate text-gray-700" title={user.email}>
                           {user.email}
                         </div>
+                        <div className="mt-1 text-xs">
+                          {isPremium
+                            ? (premiumUntil ? `Premium until ${formatPremiumDate(premiumUntil)}` : 'Premium')
+                            : 'Free plan'}
+                        </div>
                       </div>
+
+                      <button
+                        onClick={() => {
+                          setShowRedeem(true);
+                          setShowUserMenu(false);
+                        }}
+                        className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                      >
+                        <svg className="h-4 w-4 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                        </svg>
+                        Redeem a promo code
+                      </button>
 
                       {onGoToAdmin && (
                         <button
@@ -209,6 +238,7 @@ function Header({
           </div>
         </div>
       </div>
+      {showRedeem && <RedeemPromoModal onClose={() => setShowRedeem(false)} />}
     </header>
   );
 }

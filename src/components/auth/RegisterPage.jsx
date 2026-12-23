@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import Spinner from '../common/Spinner.jsx';
 import Header from '../common/Header.jsx';
+import { isPromoCodeShape, readPendingPromo, savePendingPromo } from '../../utils/pendingPromo.js';
 
 const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
     const { registerWithEmail, loading } = useAuth();
@@ -9,6 +10,9 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    // Optional; kept in this browser and redeemed at the first sign-in after verifying the email
+    const [promoCode, setPromoCode] = useState(() => readPendingPromo() || '');
+    const [promoError, setPromoError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [passwordError, setPasswordError] = useState('');
     const [passwordStrength, setPasswordStrength] = useState('');
@@ -32,6 +36,10 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
         setPasswordError('');
         setConfirmPasswordError('');
 
+        if (promoCode.trim() && !isPromoCodeShape(promoCode)) {
+            setPromoError('Codes are 4 to 32 letters, numbers or dashes.');
+            return;
+        }
         if (password !== confirmPassword) {
             // Simple alert; in app codebase there is toast utility but keep simple here
             setConfirmPasswordError('Passwords do not match');
@@ -48,6 +56,10 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
         setIsSubmitting(true);
         try {
             const result = await registerWithEmail(email, password, displayName);
+            if (result.success && promoCode.trim()) {
+                savePendingPromo(promoCode);
+                window.dispatchEvent(new Event('revue:promo-saved'));
+            }
             if (result.success && onSuccess) {
                 onSuccess();
             }
@@ -150,6 +162,24 @@ const RegisterPage = ({ onSuccess, onBackToLogin, onBackToLanding }) => {
                             {confirmPasswordError && (
                                 <p className="mt-1 text-sm text-red-600">{confirmPasswordError}</p>
                             )}
+                        </div>
+                        <div>
+                            <label htmlFor="register-promo" className="block text-sm font-medium text-gray-700">
+                                Promo code <span className="font-normal text-gray-500">(optional)</span>
+                            </label>
+                            <input
+                                id="register-promo"
+                                type="text"
+                                value={promoCode}
+                                onChange={(e) => { setPromoCode(e.target.value); setPromoError(''); }}
+                                maxLength={40}
+                                autoComplete="off"
+                                spellCheck={false}
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-main focus:ring-main p-3 font-mono uppercase"
+                                placeholder="WEBSUMMIT27"
+                            />
+                            <p className="mt-1 text-xs text-gray-500">Applied when you first sign in after verifying your email.</p>
+                            {promoError && <p className="mt-1 text-sm text-red-600">{promoError}</p>}
                         </div>
                         <button
                             type="submit"

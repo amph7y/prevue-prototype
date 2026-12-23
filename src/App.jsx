@@ -15,6 +15,7 @@ import { GlobalDownloadProvider } from './contexts/GlobalDownloadContext.jsx';
 import DownloadCenter from './components/common/DownloadCenter.jsx';
 import Header from './components/common/Header.jsx';
 import SearchTranslator from './components/tools/SearchTranslator.jsx';
+import PromoRedeemer, { OPEN_AUTH_EVENT } from './components/promo/PromoRedeemer.jsx';
 
 function AppContent() {
   const { user, loading, isAuthenticated, userId, isAdmin } = useAuth();
@@ -34,6 +35,15 @@ function AppContent() {
     initialStep: 1,
     isGuest: true,
   });
+
+  // The promo code banner asks for the sign-up or sign-in page
+  React.useEffect(() => {
+    const open = (event) => {
+      if (event.detail === 'register' || event.detail === 'login') setCurrentView(event.detail);
+    };
+    window.addEventListener(OPEN_AUTH_EVENT, open);
+    return () => window.removeEventListener(OPEN_AUTH_EVENT, open);
+  }, []);
 
   React.useEffect(() => {
     // Handle email verification links
@@ -299,6 +309,7 @@ export default function App() {
   return (
     <AuthProvider>
       <AppContent />
+      <PromoRedeemer />
     </AuthProvider>
   );
 }

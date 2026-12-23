@@ -4,6 +4,8 @@
 const FINAL_CODES = new Set([
     'sign_in_required', 'session_expired', 'email_not_verified', 'account_inactive', 'plan_required',
     'daily_limit', 'minute_limit', 'shared_limit', 'switched_off',
+    // Promo codes
+    'invalid_code', 'code_already_used', 'code_inactive', 'code_expired', 'code_used_up',
 ]);
 
 export class ServerError extends Error {
