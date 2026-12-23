@@ -67,6 +67,30 @@ export const adminApi = {
     });
   },
 
+  // Promo codes: create one shared code, or one single-use code per email
+  createPromoCodes: async (settings) => {
+    return makeAuthenticatedRequest('createPromoCodes', {
+      method: 'POST',
+      body: JSON.stringify(settings),
+    });
+  },
+
+  // Every promo code with its uses and who redeemed it
+  listPromoCodes: async () => {
+    return makeAuthenticatedRequest('listPromoCodes', {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
+
+  // Switch a code on or off, or change its cap or redeem-by date
+  updatePromoCode: async (changes) => {
+    return makeAuthenticatedRequest('updatePromoCode', {
+      method: 'POST',
+      body: JSON.stringify(changes),
+    });
+  },
+
   // Backfill Firestore users schema for existing Auth users
   backfillUsersSchema: async () => {
     return makeAuthenticatedRequest('backfillUsersSchema', {

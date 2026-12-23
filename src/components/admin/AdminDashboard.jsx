@@ -3,6 +3,7 @@ import { useAuth } from '../../contexts/AuthContext.jsx';
 import adminApi from '../../api/adminApi.js';
 import UserManagement from './UserManagement.jsx';
 import AdminStats from './AdminStats.jsx';
+import PromoCodes from './PromoCodes.jsx';
 import Spinner from '../common/Spinner.jsx';
 import toast from 'react-hot-toast';
 import Header from '../common/Header.jsx';
@@ -195,6 +196,16 @@ const AdminDashboard = ({ onBackToLanding,onGoToAdmin }) => {
             >
               Join List Signups
             </button>
+            <button
+              onClick={() => setActiveTab('promo')}
+              className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                activeTab === 'promo'
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              Promo Codes
+            </button>
           </nav>
         </div>
       </div>
@@ -212,6 +223,7 @@ const AdminDashboard = ({ onBackToLanding,onGoToAdmin }) => {
           />
         )}
         {activeTab === 'stats' && <AdminStats users={users} />}
+        {activeTab === 'promo' && <PromoCodes />}
         {activeTab === 'signups' && (
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
