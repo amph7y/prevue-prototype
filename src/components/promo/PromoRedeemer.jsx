@@ -63,6 +63,9 @@ export default function PromoRedeemer() {
 
     const open = (view) => window.dispatchEvent(new CustomEvent(OPEN_AUTH_EVENT, { detail: view }));
     return (
+        <>
+        {/* Room at the bottom of the page, so the banner never covers the last lines */}
+        <div aria-hidden="true" className="h-36 sm:h-20" />
         <div role="status" className="fixed inset-x-0 bottom-0 z-[55] border-t border-teal-200 bg-teal-50 px-4 py-3 shadow-lg">
             <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 sm:flex-row sm:justify-between">
                 <p className="text-sm text-gray-800 text-center sm:text-left">
@@ -75,5 +78,6 @@ export default function PromoRedeemer() {
                 </div>
             </div>
         </div>
+        </>
     );
 }

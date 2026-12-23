@@ -74,10 +74,13 @@ function Header({
               <img src="/revue-logo.png" alt="ReVue" className="h-8 w-auto" />
             )}
 
-            {/* Optional title (hide on landing if you want) */}
-            <span className="hidden sm:inline text-lg font-semibold text-gray-900">
-              {title}
-            </span>
+            {/* Optional page name, set apart from the logo by a thin line */}
+            {title && (
+              <span className="hidden sm:flex items-center gap-3 text-sm font-medium text-gray-500">
+                <span aria-hidden="true" className="h-6 w-px bg-gray-300" />
+                {title}
+              </span>
+            )}
           </div>
 
           {/* Center: Nav */}
